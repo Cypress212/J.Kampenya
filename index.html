@@ -2,62 +2,1516 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Vocal Studio</title><link rel="stylesheet" href="styles.css">
+  <title>Vocal Studio — FL-Style Waveform &amp; Clip Editor</title>
+  <style>
+    :root {
+      --bg: #0f141b;
+      --panel: #151c25;
+      --panel-2: #1a232f;
+      --border: #253140;
+      --text: #e6edf5;
+      --muted: #8b9bb0;
+      --accent: #27c29f;
+      --accent-2: #2f9cf4;
+      --danger: #e45865;
+      --warn: #f0a83c;
+      --grid: rgba(255,255,255,0.055);
+      --grid-major: rgba(255,255,255,0.12);
+    }
+    [data-theme="light"] {
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --panel-2: #f4f7fa;
+      --border: #d5dde7;
+      --text: #18212c;
+      --muted: #5d6e82;
+      --accent: #149e7f;
+      --accent-2: #1b7fd4;
+      --grid: rgba(0,0,0,0.06);
+      --grid-major: rgba(0,0,0,0.14);
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; background: var(--bg); color: var(--text); font-size: 12px; overflow: hidden; user-select: none; }
+    button, input, select { font: inherit; color: inherit; }
+    button { background: var(--panel-2); border: 1px solid var(--border); border-radius: 5px; padding: 4px 9px; cursor: pointer; transition: background .12s, border-color .12s; }
+    button:hover { border-color: var(--accent-2); }
+    button.primary { background: var(--accent); color: #061310; border-color: transparent; font-weight: 600; }
+    button.primary:hover { filter: brightness(1.07); }
+    button.secondary { background: var(--panel-2); }
+    button.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+    button.quiet:hover { color: var(--text); background: var(--panel-2); }
+    button.active, button.on { background: var(--accent-2); color: #fff; border-color: transparent; }
+
+    .app { display: grid; grid-template-rows: 38px 46px 1fr 165px 26px; height: 100vh; }
+
+    .topbar { display: flex; align-items: center; gap: 12px; padding: 0 12px; background: var(--panel); border-bottom: 1px solid var(--border); }
+    .brand { display: flex; align-items: center; gap: 7px; font-size: 13px; letter-spacing: .04em; }
+    .brand-mark { color: var(--accent); font-size: 15px; }
+    .brand small { color: var(--muted); font-size: 10px; }
+    .top-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+    .transport { display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--panel-2); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .tools, .transport-buttons { display: flex; align-items: center; gap: 4px; }
+    .tool { width: 28px; height: 28px; padding: 0; display: grid; place-items: center; font-size: 13px; }
+    .tool.active { background: var(--accent-2); color: #fff; border-color: transparent; }
+    .transport-buttons button { width: 32px; height: 28px; padding: 0; display: grid; place-items: center; }
+    .transport-buttons .play.playing { background: var(--accent); color: #051612; border-color: transparent; }
+    .transport-buttons .record { color: var(--danger); }
+    .transport-buttons .record.recording { background: var(--danger); color: #fff; border-color: transparent; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+
+    .time-display, .tempo { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 3px 9px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+    .time-display strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--accent); }
+    .time-display small, .tempo small { font-size: 9px; color: var(--muted); letter-spacing: .06em; }
+    .tempo input { width: 46px; background: transparent; border: none; text-align: center; font-weight: 700; font-size: 12px; outline: none; }
+    .snap-wrap { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 11px; }
+    .snap-wrap select { background: var(--bg); border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px; font-size: 11px; }
+
+    .master-mini { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 10px; }
+    .meter { width: 78px; height: 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .meter i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--warn), var(--danger)); transition: width .05s linear; }
+    .spacer { flex: 1; }
+    .status-pill { padding: 3px 9px; border-radius: 999px; background: rgba(39,194,159,.14); color: var(--accent); font-weight: 600; font-size: 11px; white-space: nowrap; }
+
+    .workspace { display: grid; grid-template-columns: 240px 1fr 255px; min-height: 0; }
+    .panel { background: var(--panel); border-right: 1px solid var(--border); min-height: 0; }
+    .inspector, .effects { padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .effects { border-right: none; border-left: 1px solid var(--border); }
+    .panel-heading { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--muted); }
+    .selected-info { background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px; }
+    .selected-info small { color: var(--muted); font-size: 11px; }
+    .section-label { font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--muted); margin-top: 4px; }
+    .control-label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+    .control-label .row-top { display: flex; justify-content: space-between; }
+    .control-label output { color: var(--text); font-family: ui-monospace, monospace; }
+    .control-label input[type="text"], .control-label input:not([type]) { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 5px 7px; color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .full { width: 100%; }
+    .project-meta { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; font-size: 11px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; }
+    .project-meta span { color: var(--muted); }
+
+    .arrangement { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg); }
+    .arrangement-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .arrangement-header small { color: var(--muted); margin-left: 8px; }
+    .clip-toolbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .clip-toolbar button { padding: 3px 7px; font-size: 11px; }
+    .arrange-actions { display: flex; align-items: center; gap: 5px; }
+
+    .timeline-wrap { position: relative; flex: 1; overflow: auto; background: var(--bg); }
+    .timeline-inner { position: relative; min-width: 100%; }
+    .ruler-row { position: sticky; top: 0; z-index: 20; display: flex; height: 26px; background: var(--panel-2); border-bottom: 1px solid var(--border); }
+    .ruler-corner { width: 170px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); display: flex; align-items: center; padding: 0 10px; font-size: 10px; color: var(--muted); letter-spacing: .06em; font-weight: 700; position: sticky; left: 0; z-index: 25; }
+    .ruler { position: relative; flex: 1; height: 26px; cursor: pointer; overflow: hidden; }
+    .ruler-tick { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--grid-major); padding-left: 4px; font-size: 10px; color: var(--muted); line-height: 26px; font-family: ui-monospace, monospace; pointer-events: none; }
+    .ruler-sub { position: absolute; bottom: 0; height: 7px; border-left: 1px solid var(--grid); pointer-events: none; }
+
+    .tracks { position: relative; }
+    .track-row { display: flex; height: 76px; border-bottom: 1px solid var(--border); }
+    .track-head { width: 170px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border); padding: 7px 9px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; position: sticky; left: 0; z-index: 15; }
+    .track-head.selected { background: var(--panel-2); box-shadow: inset 3px 0 0 var(--accent); }
+    .track-title { display: flex; justify-content: space-between; align-items: center; font-weight: 600; font-size: 12px; }
+    .track-title span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 126px; }
+    .track-sub { font-size: 10px; color: var(--muted); }
+    .track-buttons { display: flex; gap: 4px; }
+    .track-buttons button { padding: 2px 6px; font-size: 10px; font-weight: 700; }
+    .track-buttons button.on[data-act="mute"] { background: var(--warn); color: #111; border-color: transparent; }
+    .track-buttons button.on[data-act="solo"] { background: var(--accent-2); color: #fff; border-color: transparent; }
+    .track-buttons button.on[data-act="arm"] { background: var(--danger); color: #fff; border-color: transparent; }
+
+    .clip-lane { position: relative; flex: 1; background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px); }
+    .clip-lane.drag-over { background-color: rgba(39,194,159,0.08); }
+
+    /* FL Studio Style Audio Clip */
+    .clip {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      border-radius: 5px;
+      background: rgba(39, 142, 208, 0.18);
+      border: 1px solid var(--clip-color, var(--accent-2));
+      overflow: hidden;
+      cursor: grab;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+    }
+    .clip:active { cursor: grabbing; }
+    .clip.selected {
+      box-shadow: 0 0 0 2px #fff, 0 4px 12px rgba(0,0,0,0.45);
+      z-index: 5;
+    }
+    .clip-header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 16px;
+      background: var(--clip-color, var(--accent-2));
+      color: #091118;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.92;
+    }
+    .clip-header .clip-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .clip-header .clip-badge { font-family: ui-monospace, monospace; font-size: 9px; opacity: 0.85; }
+    .clip canvas {
+      position: absolute;
+      left: 0; top: 16px;
+      width: 100%;
+      height: calc(100% - 16px);
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Left & Right Resize Handles */
+    .resize-handle {
+      position: absolute;
+      top: 16px; bottom: 0;
+      width: 8px;
+      z-index: 6;
+      cursor: ew-resize;
+    }
+    .resize-handle.left { left: 0; border-left: 2px solid transparent; }
+    .resize-handle.right { right: 0; border-right: 2px solid transparent; }
+    .clip:hover .resize-handle.left, .clip.selected .resize-handle.left { border-left-color: rgba(255,255,255,0.65); background: linear-gradient(90deg, rgba(255,255,255,0.16), transparent); }
+    .clip:hover .resize-handle.right, .clip.selected .resize-handle.right { border-right-color: rgba(255,255,255,0.65); background: linear-gradient(270deg, rgba(255,255,255,0.16), transparent); }
+
+    /* FL Studio Fade-In / Fade-Out Corner Handles */
+    .fade-handle {
+      position: absolute;
+      top: 17px;
+      width: 11px;
+      height: 11px;
+      background: #fff;
+      border: 1.5px solid #0b1118;
+      border-radius: 2px;
+      z-index: 8;
+      cursor: ew-resize;
+      opacity: 0;
+      transition: opacity .12s;
+    }
+    .clip:hover .fade-handle, .clip.selected .fade-handle { opacity: 0.9; }
+    .fade-handle.in { transform: translateX(-2px); }
+    .fade-handle.out { transform: translateX(2px); }
+
+    /* Razor hover guide */
+    .razor-guide {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: var(--danger);
+      pointer-events: none;
+      z-index: 30;
+      display: none;
+    }
+
+    .playhead {
+      position: absolute;
+      top: 0; bottom: 0;
+      width: 2px;
+      background: var(--danger);
+      z-index: 22;
+      pointer-events: none;
+      left: 170px;
+    }
+    .playhead::before {
+      content: "";
+      position: absolute;
+      top: 0; left: -5px;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid var(--danger);
+    }
+
+    .arrangement-footer { display: flex; align-items: center; justify-content: space-between; padding: 5px 10px; background: var(--panel); border-top: 1px solid var(--border); color: var(--muted); font-size: 11px; gap: 10px; }
+    .hint-keys { color: var(--muted); font-size: 10px; }
+
+    .effect-track-name { font-weight: 700; font-size: 11px; color: var(--accent); letter-spacing: .05em; }
+    .effect-list { display: flex; flex-direction: column; gap: 6px; }
+    .effect-item { display: flex; align-items: center; justify-content: space-between; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+    .effect-item b { display: block; font-size: 11px; }
+    .effect-item small { color: var(--muted); font-size: 10px; }
+    .switch { position: relative; display: inline-block; width: 32px; height: 18px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch span { position: absolute; inset: 0; background: var(--border); border-radius: 999px; cursor: pointer; transition: .15s; }
+    .switch span::before { content: ""; position: absolute; width: 12px; height: 12px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .15s; }
+    .switch input:checked + span { background: var(--accent); }
+    .switch input:checked + span::before { transform: translateX(14px); }
+
+    .mixer { display: flex; flex-direction: column; border-top: 1px solid var(--border); border-right: none; padding: 8px 12px; min-height: 0; }
+    .mixer-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .mixer-head .primary { margin-left: auto; }
+    .mixer-channels { display: flex; gap: 8px; overflow-x: auto; flex: 1; min-height: 0; }
+    .channel { min-width: 118px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 6px; padding: 7px 8px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 4px; }
+    .channel-name { font-weight: 600; font-size: 11px; width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .channel-mid { display: flex; align-items: center; gap: 8px; height: 64px; }
+    .channel-meter { width: 8px; height: 60px; background: var(--bg); border: 1px solid var(--border); border-radius: 3px; display: flex; align-items: flex-end; overflow: hidden; }
+    .channel-meter i { display: block; width: 100%; height: 0%; background: linear-gradient(0deg, var(--accent), var(--warn), var(--danger)); transition: height .05s linear; }
+    .channel input.fader { width: 70px; }
+    .channel-foot { width: 100%; display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; }
+
+    .bottom-bar { display: flex; align-items: center; gap: 14px; padding: 0 12px; background: var(--panel); border-top: 1px solid var(--border); font-size: 11px; color: var(--muted); }
+    .green-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 5px; }
+
+    .toast { position: fixed; bottom: 36px; right: 16px; background: var(--panel-2); border: 1px solid var(--accent); color: var(--text); padding: 7px 12px; border-radius: 6px; font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .18s; z-index: 100; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
 </head>
 <body data-theme="dark">
+<div class="app">
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">◉</span><span>VOCAL <b>STUDIO</b></span><small>0.1.0</small></div>
-    <nav class="menubar"><button>File</button><button>Edit</button><button>Track</button><button>Audio</button><button>Transport</button><button>View</button><button>Help</button></nav>
-    <div class="top-actions"><button id="themeToggle" class="quiet">☼ Light</button><button id="newProject" class="quiet">＋ New</button><button id="saveProject" class="quiet">Save project</button></div>
+    <div class="brand"><span class="brand-mark">◉</span><span>VOCAL <b>STUDIO</b></span><small>FL-STYLE EDITOR</small></div>
+    <div class="top-actions">
+      <button id="loadDemo" class="primary">＋ Load Demo Beat &amp; Vocal</button>
+      <button id="themeToggle" class="quiet">☼ Light</button>
+      <button id="newProject" class="quiet">＋ New</button>
+      <button id="saveProject" class="quiet">Save JSON</button>
+    </div>
   </header>
+
   <section class="transport">
-    <div class="tools"><button class="tool active" title="Select">↖</button><button class="tool" title="Draw">✎</button><button class="tool" title="Split">⌁</button><button class="tool" title="Delete">×</button></div>
-    <div class="transport-buttons"><button id="toStart" title="Go to start">|◀</button><button id="stop">■</button><button id="play" class="play">▶</button><button id="record" class="record">●</button></div>
+    <div class="tools" id="toolGroup">
+      <button class="tool active" data-tool="select" title="Select / Move / Resize (V)">↖</button>
+      <button class="tool" data-tool="slice" title="Razor / Slice Clip (C)">⌁</button>
+      <button class="tool" data-tool="slip" title="Slip Content Inside Clip (S)">⇄</button>
+      <button class="tool" data-tool="draw" title="Paint / Stamp Copy (B)">✎</button>
+      <button class="tool" data-tool="delete" title="Delete Clip (D)">×</button>
+    </div>
+    <div class="transport-buttons">
+      <button id="toStart" title="Go to start">|◀</button>
+      <button id="stop" title="Stop">■</button>
+      <button id="play" class="play" title="Play / Pause (Space)">▶</button>
+      <button id="record" class="record" title="Record onto Armed Track">●</button>
+    </div>
     <div class="time-display"><strong id="timeReadout">00:00.000</strong><small>POSITION</small></div>
-    <div class="tempo"><strong>96.00</strong><small>BPM</small></div><div class="tempo"><strong>4/4</strong><small>SIGNATURE</small></div>
+    <div class="tempo"><input id="bpmInput" type="number" min="50" max="220" value="96"><small>BPM</small></div>
+    <div class="snap-wrap">
+      <span>Snap:</span>
+      <select id="snapSelect">
+        <option value="beat" selected>Beat</option>
+        <option value="half">1/2 Beat</option>
+        <option value="quarter">1/4 Beat</option>
+        <option value="off">Off (Free)</option>
+      </select>
+    </div>
     <div class="master-mini"><span>MASTER</span><div class="meter"><i id="masterMeter"></i></div></div>
-    <div class="spacer"></div><span class="status-pill" id="status">Ready</span>
+    <div class="spacer"></div>
+    <span class="status-pill" id="status">Ready</span>
   </section>
+
   <main class="workspace">
     <aside class="inspector panel">
-      <div class="panel-heading"><span>INSPECTOR</span><span class="muted">TRACK</span></div>
-      <div id="selectedTrackInfo" class="selected-info"><b>No track selected</b><small>Select a track to edit its settings.</small></div>
+      <div class="panel-heading"><span>INSPECTOR</span><span class="muted">TRACK &amp; CLIP</span></div>
+      <div id="selectedTrackInfo" class="selected-info"><b>Lead Vocal</b><small>Select a track or clip</small></div>
       <div class="section-label">TRACK CONTROLS</div>
       <label class="control-label">Track name<input id="trackName" placeholder="Track name"></label>
-      <label class="control-label">Volume <output id="volumeOut">0.0 dB</output><input id="trackVolume" type="range" min="0" max="1.5" step="0.01" value="1"></label>
-      <label class="control-label">Pan <output id="panOut">C</output><input id="trackPan" type="range" min="-1" max="1" step="0.01" value="0"></label>
+      <label class="control-label"><span class="row-top"><span>Volume</span><output id="volumeOut">0.0 dB</output></span><input id="trackVolume" type="range" min="0" max="1.5" step="0.01" value="1"></label>
+      <label class="control-label"><span class="row-top"><span>Pan</span><output id="panOut">C</output></span><input id="trackPan" type="range" min="-1" max="1" step="0.01" value="0"></label>
       <div class="button-row"><button id="muteTrack">Mute</button><button id="soloTrack">Solo</button></div>
-      <div class="section-label">PROJECT</div>
-      <div class="project-meta"><span>Sample rate</span><b>48 kHz</b><span>Audio format</span><b>32-bit float</b><span>Engine</span><b>Web Audio</b></div>
-      <button id="addTrack" class="primary full">＋ Add audio track</button>
-      <button id="importAudio" class="secondary full">＋ Import audio</button><input id="fileInput" type="file" accept="audio/*" multiple hidden>
+
+      <div class="section-label">SELECTED CLIP</div>
+      <label class="control-label"><span class="row-top"><span>Clip Gain</span><output id="clipGainOut">0.0 dB</output></span><input id="clipGain" type="range" min="0.1" max="2" step="0.02" value="1"></label>
+      <label class="control-label"><span class="row-top"><span>Fade In</span><output id="fadeInOut">0.00 s</output></span><input id="clipFadeIn" type="range" min="0" max="2" step="0.02" value="0"></label>
+      <label class="control-label"><span class="row-top"><span>Fade Out</span><output id="fadeOutOut">0.00 s</output></span><input id="clipFadeOut" type="range" min="0" max="2" step="0.02" value="0"></label>
+
+      <div class="button-row" style="margin-top:4px">
+        <button id="addTrack" class="primary">＋ Track</button>
+        <button id="importAudio" class="secondary">＋ Import</button>
+      </div>
+      <input id="fileInput" type="file" accept="audio/*" multiple hidden>
     </aside>
+
     <section class="arrangement panel">
-      <div class="arrangement-header"><div><b>Arrangement</b><small id="projectLabel">Untitled Session</small></div><div class="arrange-actions"><button id="zoomOut">−</button><span id="zoomLabel">100%</span><button id="zoomIn">＋</button><button id="fitTimeline">Fit</button></div></div>
-      <div class="timeline-wrap" id="timelineWrap"><div class="ruler" id="ruler"><span>00:00</span><span>00:10</span><span>00:20</span><span>00:30</span><span>00:40</span><span>00:50</span><span>01:00</span></div><div id="tracks" class="tracks"></div><div id="playhead" class="playhead"></div></div>
-      <div class="arrangement-footer"><span id="trackCount">5 tracks</span><span>Drag audio files into the arrangement or use Import audio</span><span id="selectionReadout">No selection</span></div>
+      <div class="arrangement-header">
+        <div class="clip-toolbar">
+          <button id="splitBtn" title="Split selected clip at playhead">⌁ Split</button>
+          <button id="dupBtn" title="Duplicate selected clip (Ctrl+D)">⧉ Duplicate</button>
+          <button id="normBtn" title="Normalize selected clip to -0.2 dBFS">Normalize</button>
+          <button id="revBtn" title="Reverse selected clip audio">⇄ Reverse</button>
+          <button id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
+          <button id="removeClipBtn" title="Delete selected clip (Del)">✕ Delete</button>
+        </div>
+        <div class="arrange-actions">
+          <button id="zoomOut">−</button>
+          <span id="zoomLabel">100%</span>
+          <button id="zoomIn">＋</button>
+          <button id="fitTimeline">Fit</button>
+        </div>
+      </div>
+
+      <div class="timeline-wrap" id="timelineWrap">
+        <div class="timeline-inner" id="timelineInner">
+          <div class="ruler-row">
+            <div class="ruler-corner">TRACKS</div>
+            <div class="ruler" id="ruler"></div>
+          </div>
+          <div id="tracks" class="tracks"></div>
+          <div id="razorGuide" class="razor-guide"></div>
+          <div id="playhead" class="playhead"></div>
+        </div>
+      </div>
+
+      <div class="arrangement-footer">
+        <span id="trackCount">5 tracks</span>
+        <span class="hint-keys">Drag edges to resize · Drag top corners to fade · Shift+Drag to slip · Click ruler to seek</span>
+        <span id="selectionReadout">No clip selected</span>
+      </div>
     </section>
+
     <aside class="effects panel">
-      <div class="panel-heading"><span>CHANNEL PROCESSING</span><span class="muted">INSERTS</span></div>
-      <div id="effectsTrackName" class="effect-track-name">MASTER CHANNEL</div>
+      <div class="panel-heading"><span>CHANNEL PROCESSING</span><span class="muted">PER TRACK</span></div>
+      <div id="effectsTrackName" class="effect-track-name">LEAD VOCAL</div>
       <div class="effect-list">
         <div class="effect-item"><div><b>High-pass filter</b><small>Low cut · 80 Hz</small></div><label class="switch"><input type="checkbox" id="highpass" checked><span></span></label></div>
-        <div class="effect-item"><div><b>Parametric EQ</b><small>3-band tone shaping</small></div><label class="switch"><input type="checkbox" id="eq" checked><span></span></label></div>
-        <div class="effect-item"><div><b>Compressor</b><small>Threshold · −18 dB</small></div><label class="switch"><input type="checkbox" id="compressor" checked><span></span></label></div>
-        <div class="effect-item"><div><b>De-esser</b><small>6.2 kHz · prototype</small></div><label class="switch"><input type="checkbox" id="deesser"><span></span></label></div>
-        <div class="effect-item"><div><b>Reverb</b><small>Room · 18% wet</small></div><label class="switch"><input type="checkbox" id="reverb"><span></span></label></div>
-        <div class="effect-item"><div><b>Delay</b><small>Tempo sync · 1/8</small></div><label class="switch"><input type="checkbox" id="delay"><span></span></label></div>
-        <div class="effect-item"><div><b>Limiter</b><small>Ceiling · −1 dB</small></div><label class="switch"><input type="checkbox" id="limiter" checked><span></span></label></div>
+        <div class="effect-item"><div><b>Parametric EQ</b><small>Presence +3 dB @ 3.2 kHz</small></div><label class="switch"><input type="checkbox" id="eq" checked><span></span></label></div>
+        <div class="effect-item"><div><b>Compressor</b><small>Threshold · −18 dB (4:1)</small></div><label class="switch"><input type="checkbox" id="compressor" checked><span></span></label></div>
+        <div class="effect-item"><div><b>De-esser</b><small>−4 dB @ 6.5 kHz</small></div><label class="switch"><input type="checkbox" id="deesser"><span></span></label></div>
+        <div class="effect-item"><div><b>Reverb</b><small>Vocal hall · 22% wet</small></div><label class="switch"><input type="checkbox" id="reverb"><span></span></label></div>
+        <div class="effect-item"><div><b>Delay</b><small>1/8 slapback · 18% wet</small></div><label class="switch"><input type="checkbox" id="delay"><span></span></label></div>
+        <div class="effect-item"><div><b>Master Limiter</b><small>Ceiling · −1 dBFS</small></div><label class="switch"><input type="checkbox" id="limiter" checked><span></span></label></div>
       </div>
-      <div class="section-label">QUICK ACTIONS</div><button id="normalize" class="secondary full">Normalize selected clip</button><button id="removeClip" class="secondary full">Remove selected clip</button>
-      <div class="note">Effects are real-time Web Audio processing prototypes. Advanced VST3/AU hosting and commercial-grade DSP are not included in this first build.</div>
     </aside>
   </main>
+
   <section class="mixer panel">
-    <div class="mixer-head"><b>Mixer</b><div class="mixer-tabs"><span class="active">Console</span><span>Routing</span><span>Metering</span></div><button id="exportMix" class="primary">Export mixdown WAV</button></div>
+    <div class="mixer-head">
+      <b>Mixer Console</b>
+      <span style="color:var(--muted);font-size:11px">Live Web Audio metering &amp; FX-rendered WAV bounce</span>
+      <button id="exportMix" class="primary">Export mixdown WAV</button>
+    </div>
     <div id="mixerChannels" class="mixer-channels"></div>
   </section>
-  <footer class="bottom-bar"><span><i class="green-dot"></i><b id="footerStatus">Audio engine idle</b></span><span>48,000 Hz</span><span>32-bit float</span><span>Desktop prototype · Vocal Studio</span><span class="spacer"></span><span id="cpuLabel">CPU: —</span></footer>
-  <div id="toast" class="toast"></div>
-  <script src="renderer.js"></script>
-</body></html>
+
+  <footer class="bottom-bar">
+    <span><i class="green-dot"></i><b id="footerStatus">Audio engine idle</b></span>
+    <span>48,000 Hz</span><span>32-bit float</span><span>FL-Style Waveform &amp; Clip Editor</span>
+    <span class="spacer"></span>
+    <span id="toolStatus">Tool: Select / Resize</span>
+  </footer>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : 'id-' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
+const palette = ['#278ed0','#24a884','#9670d0','#d69a37','#8997a8','#cf7185','#50a6b1'];
+const HEAD_W = 170;
+const BASE_PX_PER_SEC = 56;
+
+let audioCtx = null, masterGain = null, masterLimiter = null, masterAnalyser = null, reverbBuffer = null;
+let tracks = [], selectedTrackId = null, selectedClipId = null;
+let playing = false, playStart = 0, playOffset = 0, raf = 0;
+let zoom = 1, bpm = 96, snapMode = 'beat', activeTool = 'select';
+let recordStream = null, recorder = null, recordedChunks = [], recordingTrackId = null, recStartOffset = 0;
+let undoStack = [];
+let activeSources = [];
+
+const now = () => audioCtx ? audioCtx.currentTime : 0;
+const pxPerSec = () => BASE_PX_PER_SEC * zoom;
+
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2300);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function formatTime(s) {
+  const neg = s < 0 ? '-' : '';
+  s = Math.abs(s);
+  const m = Math.floor(s / 60);
+  const sec = (s % 60).toFixed(3).padStart(6, '0');
+  return `${neg}${String(m).padStart(2, '0')}:${sec}`;
+}
+
+function snapTime(sec, forceFree = false) {
+  if (forceFree || snapMode === 'off') return Math.max(0, sec);
+  const beatDur = 60 / bpm;
+  const step = snapMode === 'beat' ? beatDur : snapMode === 'half' ? beatDur / 2 : beatDur / 4;
+  return Math.max(0, Math.round(sec / step) * step);
+}
+
+function createReverbIR(ctx, seconds = 1.6, decay = 2.4) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return ir;
+}
+
+function ensureAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  masterGain = audioCtx.createGain();
+  masterLimiter = audioCtx.createDynamicsCompressor();
+  masterLimiter.threshold.value = -1;
+  masterLimiter.knee.value = 0;
+  masterLimiter.ratio.value = 20;
+  masterLimiter.attack.value = 0.002;
+  masterLimiter.release.value = 0.1;
+  masterAnalyser = audioCtx.createAnalyser();
+  masterAnalyser.fftSize = 256;
+  reverbBuffer = createReverbIR(audioCtx);
+
+  masterGain.connect(masterLimiter);
+  masterLimiter.connect(masterAnalyser);
+  masterAnalyser.connect(audioCtx.destination);
+}
+
+function makeTrack(name, color = palette[tracks.length % palette.length]) {
+  ensureAudio();
+  const t = {
+    id: uid(),
+    name,
+    color,
+    gain: 1,
+    pan: 0,
+    mute: false,
+    solo: false,
+    armed: false,
+    fx: { highpass: true, eq: true, compressor: true, deesser: false, reverb: false, delay: false },
+    clips: []
+  };
+  t.inputNode = audioCtx.createGain();
+  t.hp = audioCtx.createBiquadFilter(); t.hp.type = 'highpass'; t.hp.frequency.value = 80;
+  t.eq = audioCtx.createBiquadFilter(); t.eq.type = 'peaking'; t.eq.frequency.value = 3200; t.eq.Q.value = 0.9; t.eq.gain.value = 3;
+  t.deess = audioCtx.createBiquadFilter(); t.deess.type = 'peaking'; t.deess.frequency.value = 6500; t.deess.Q.value = 2.5; t.deess.gain.value = 0;
+  t.comp = audioCtx.createDynamicsCompressor(); t.comp.threshold.value = -18; t.comp.ratio.value = 4; t.comp.attack.value = 0.006; t.comp.release.value = 0.14;
+
+  // Delay & Reverb parallel sends
+  t.dryGain = audioCtx.createGain(); t.dryGain.gain.value = 1;
+  t.delayNode = audioCtx.createDelay(1.0); t.delayNode.delayTime.value = (60 / bpm) * 0.5;
+  t.delayFb = audioCtx.createGain(); t.delayFb.gain.value = 0.28;
+  t.delayWet = audioCtx.createGain(); t.delayWet.gain.value = 0;
+  t.revConv = audioCtx.createConvolver(); t.revConv.buffer = reverbBuffer;
+  t.revWet = audioCtx.createGain(); t.revWet.gain.value = 0;
+
+  t.panNode = audioCtx.createStereoPanner();
+  t.gainNode = audioCtx.createGain();
+  t.analyser = audioCtx.createAnalyser(); t.analyser.fftSize = 256;
+
+  t.inputNode.connect(t.hp);
+  t.hp.connect(t.eq);
+  t.eq.connect(t.deess);
+  t.deess.connect(t.comp);
+
+  t.comp.connect(t.dryGain);
+  t.comp.connect(t.delayNode);
+  t.delayNode.connect(t.delayFb);
+  t.delayFb.connect(t.delayNode);
+  t.delayNode.connect(t.delayWet);
+  t.comp.connect(t.revConv);
+  t.revConv.connect(t.revWet);
+
+  t.dryGain.connect(t.panNode);
+  t.delayWet.connect(t.panNode);
+  t.revWet.connect(t.panNode);
+
+  t.panNode.connect(t.gainNode);
+  t.gainNode.connect(t.analyser);
+  t.analyser.connect(masterGain);
+
+  tracks.push(t);
+  selectedTrackId = t.id;
+  syncTrackFX(t);
+  return t;
+}
+
+function syncTrackFX(t) {
+  if (!t || !audioCtx) return;
+  const time = now();
+  t.hp.frequency.setTargetAtTime(t.fx.highpass ? 80 : 10, time, 0.01);
+  t.eq.gain.setTargetAtTime(t.fx.eq ? 3.2 : 0, time, 0.01);
+  t.deess.gain.setTargetAtTime(t.fx.deesser ? -4.5 : 0, time, 0.01);
+  t.comp.ratio.setTargetAtTime(t.fx.compressor ? 4 : 1, time, 0.01);
+  t.comp.threshold.setTargetAtTime(t.fx.compressor ? -18 : 0, time, 0.01);
+  t.delayWet.gain.setTargetAtTime(t.fx.delay ? 0.18 : 0, time, 0.01);
+  t.revWet.gain.setTargetAtTime(t.fx.reverb ? 0.22 : 0, time, 0.01);
+}
+
+function selectedTrack() { return tracks.find(t => t.id === selectedTrackId) || tracks[0]; }
+function findClip(clipId) {
+  for (const t of tracks) {
+    const c = t.clips.find(x => x.id === clipId);
+    if (c) return { track: t, clip: c };
+  }
+  return null;
+}
+
+function saveUndo(label = 'Edit') {
+  undoStack.push({
+    label,
+    tracks: tracks.map(t => ({
+      id: t.id,
+      clips: t.clips.map(c => ({ ...c }))
+    }))
+  });
+  if (undoStack.length > 35) undoStack.shift();
+}
+
+function undo() {
+  const snap = undoStack.pop();
+  if (!snap) { toast('Nothing to undo'); return; }
+  snap.tracks.forEach(st => {
+    const t = tracks.find(x => x.id === st.id);
+    if (t) t.clips = st.clips.map(c => ({ ...c }));
+  });
+  render();
+  toast('Undid ' + snap.label);
+}
+
+function seed() {
+  tracks = [];
+  ['Lead Vocal', 'Vocal Double', 'Adlibs', 'Beat / Instrumental', 'Reference'].forEach((n, i) => {
+    const t = makeTrack(n, palette[i]);
+    if (i === 0) t.armed = true;
+  });
+  selectedTrackId = tracks[0].id;
+  recordingTrackId = tracks[0].id;
+}
+
+function timelineLengthSec() {
+  let max = 32;
+  tracks.forEach(t => t.clips.forEach(c => { max = Math.max(max, c.start + c.duration + 6); }));
+  return max;
+}
+
+function render() {
+  renderRuler();
+  renderTracks();
+  renderMixer();
+  renderInspector();
+  $('trackCount').textContent = `${tracks.length} tracks`;
+}
+
+function renderRuler() {
+  const ruler = $('ruler');
+  const inner = $('timelineInner');
+  const totalSec = timelineLengthSec();
+  const pps = pxPerSec();
+  const laneW = Math.max(900, Math.ceil(totalSec * pps));
+  inner.style.width = `${HEAD_W + laneW}px`;
+  ruler.innerHTML = '';
+  const beatDur = 60 / bpm;
+  const barDur = beatDur * 4;
+  const bars = Math.ceil(totalSec / barDur);
+  for (let b = 0; b <= bars; b++) {
+    const x = b * barDur * pps;
+    const tick = document.createElement('div');
+    tick.className = 'ruler-tick';
+    tick.style.left = `${x}px`;
+    tick.textContent = `Bar ${b + 1}`;
+    ruler.appendChild(tick);
+    for (let s = 1; s < 4; s++) {
+      const sub = document.createElement('div');
+      sub.className = 'ruler-sub';
+      sub.style.left = `${x + s * beatDur * pps}px`;
+      ruler.appendChild(sub);
+    }
+  }
+}
+
+function renderTracks() {
+  const root = $('tracks');
+  root.innerHTML = '';
+  const pps = pxPerSec();
+  const beatPx = (60 / bpm) * pps;
+
+  tracks.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'track-row';
+    row.dataset.trackId = t.id;
+
+    const head = document.createElement('div');
+    head.className = 'track-head' + (t.id === selectedTrackId ? ' selected' : '');
+    const clipCount = t.clips.length;
+    head.innerHTML = `
+      <div class="track-title"><span>${escapeHtml(t.name)}</span><span style="color:${t.color}">●</span></div>
+      <div class="track-sub">${clipCount ? `${clipCount} clip${clipCount > 1 ? 's' : ''}` : 'Empty track'}</div>
+      <div class="track-buttons">
+        <button data-act="mute" class="${t.mute ? 'on' : ''}">M</button>
+        <button data-act="solo" class="${t.solo ? 'on' : ''}">S</button>
+        <button data-act="arm" class="${recordingTrackId === t.id ? 'on' : ''}">R</button>
+      </div>`;
+    head.onclick = e => {
+      const act = e.target.dataset.act;
+      if (act) {
+        e.stopPropagation();
+        if (act === 'mute') t.mute = !t.mute;
+        if (act === 'solo') t.solo = !t.solo;
+        if (act === 'arm') { recordingTrackId = t.id; toast('Armed ' + t.name); }
+        applyMix();
+        render();
+        return;
+      }
+      selectedTrackId = t.id;
+      render();
+    };
+
+    const lane = document.createElement('div');
+    lane.className = 'clip-lane';
+    lane.dataset.trackId = t.id;
+    lane.style.backgroundSize = `${Math.max(8, beatPx)}px 100%`;
+
+    lane.addEventListener('dragover', e => { e.preventDefault(); lane.classList.add('drag-over'); });
+    lane.addEventListener('dragleave', () => lane.classList.remove('drag-over'));
+    lane.addEventListener('drop', e => {
+      e.preventDefault();
+      lane.classList.remove('drag-over');
+      if (e.dataTransfer.files && e.dataTransfer.files.length) {
+        const rect = lane.getBoundingClientRect();
+        const dropSec = snapTime((e.clientX - rect.left) / pps, e.shiftKey);
+        importFilesToTrack(e.dataTransfer.files, t, dropSec);
+      }
+    });
+
+    lane.addEventListener('mousedown', e => {
+      if (e.target !== lane) return;
+      if (activeTool === 'draw') {
+        const ref = findClip(selectedClipId);
+        if (!ref) { toast('Select a clip first to paint copies'); return; }
+        saveUndo('Paint clip');
+        const rect = lane.getBoundingClientRect();
+        const pos = snapTime((e.clientX - rect.left) / pps, e.shiftKey);
+        const clone = { ...ref.clip, id: uid(), start: pos };
+        t.clips.push(clone);
+        selectedTrackId = t.id;
+        selectedClipId = clone.id;
+        render();
+      } else {
+        selectedTrackId = t.id;
+        renderInspector();
+      }
+    });
+
+    t.clips.forEach(c => {
+      const clipEl = document.createElement('div');
+      clipEl.className = 'clip' + (c.id === selectedClipId ? ' selected' : '');
+      clipEl.style.setProperty('--clip-color', t.color);
+      clipEl.style.left = `${c.start * pps}px`;
+      clipEl.style.width = `${Math.max(14, c.duration * pps)}px`;
+
+      const header = document.createElement('div');
+      header.className = 'clip-header';
+      const gainDb = (20 * Math.log10(Math.max(0.01, c.gain))).toFixed(1);
+      header.innerHTML = `<span class="clip-title">${escapeHtml(c.name)}</span><span class="clip-badge">${c.gain !== 1 ? gainDb + 'dB ' : ''}${c.duration.toFixed(2)}s</span>`;
+
+      const canvas = document.createElement('canvas');
+      const wPx = Math.max(24, Math.min(2400, Math.round(c.duration * pps)));
+      canvas.width = wPx;
+      canvas.height = 50;
+      drawClipWave(canvas, c, t.color);
+
+      const leftH = document.createElement('div');
+      leftH.className = 'resize-handle left';
+      leftH.title = 'Drag to trim start';
+
+      const rightH = document.createElement('div');
+      rightH.className = 'resize-handle right';
+      rightH.title = 'Drag to resize end';
+
+      const fadeInH = document.createElement('div');
+      fadeInH.className = 'fade-handle in';
+      fadeInH.title = 'Drag to adjust Fade In';
+      fadeInH.style.left = `${Math.min(wPx - 12, Math.round(c.fadeIn * pps))}px`;
+
+      const fadeOutH = document.createElement('div');
+      fadeOutH.className = 'fade-handle out';
+      fadeOutH.title = 'Drag to adjust Fade Out';
+      fadeOutH.style.right = `${Math.min(wPx - 12, Math.round(c.fadeOut * pps))}px`;
+
+      clipEl.append(header, canvas, leftH, rightH, fadeInH, fadeOutH);
+      wireClipInteractions(clipEl, leftH, rightH, fadeInH, fadeOutH, canvas, t, c);
+      lane.appendChild(clipEl);
+    });
+
+    row.append(head, lane);
+    root.appendChild(row);
+  });
+}
+
+function drawClipWave(canvas, clip, color) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height, mid = H / 2;
+  ctx.clearRect(0, 0, W, H);
+
+  if (!clip.buffer) return;
+  const sr = clip.buffer.sampleRate;
+  const data = clip.buffer.getChannelData(0);
+  const startSample = Math.max(0, Math.floor(clip.offset * sr));
+  const totalSamples = Math.max(1, Math.floor(clip.duration * sr));
+  const step = Math.max(1, Math.floor(totalSamples / W));
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x < W; x++) {
+    const idx0 = startSample + Math.floor((x / W) * totalSamples);
+    let min = 1, max = -1;
+    for (let j = 0; j < step; j++) {
+      const v = data[idx0 + j];
+      if (v === undefined) break;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    if (min > max) { min = 0; max = 0; }
+    const tClip = (x / W) * clip.duration;
+    let env = clip.gain;
+    if (clip.fadeIn > 0 && tClip < clip.fadeIn) env *= (tClip / clip.fadeIn);
+    if (clip.fadeOut > 0 && (clip.duration - tClip) < clip.fadeOut) env *= Math.max(0, (clip.duration - tClip) / clip.fadeOut);
+
+    const y1 = Math.max(1, Math.min(H - 1, mid + min * (mid - 2) * env));
+    const y2 = Math.max(1, Math.min(H - 1, mid + max * (mid - 2) * env));
+    ctx.moveTo(x + 0.5, y1);
+    ctx.lineTo(x + 0.5, y2);
+  }
+  ctx.stroke();
+
+  // Center line
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+  ctx.beginPath();
+  ctx.moveTo(0, mid);
+  ctx.lineTo(W, mid);
+  ctx.stroke();
+
+  // Draw Fade-In / Fade-Out visual curves
+  if (clip.fadeIn > 0.01) {
+    const fx = Math.min(W, (clip.fadeIn / clip.duration) * W);
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(fx, 0); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(fx, 0); ctx.stroke();
+  }
+  if (clip.fadeOut > 0.01) {
+    const fx = Math.max(0, W - (clip.fadeOut / clip.duration) * W);
+    ctx.fillStyle = 'rgba(0,0,0,0.36)';
+    ctx.beginPath();
+    ctx.moveTo(W, 0); ctx.lineTo(fx, 0); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(fx, 0); ctx.lineTo(W, H); ctx.stroke();
+  }
+}
+
+function wireClipInteractions(clipEl, leftH, rightH, fadeInH, fadeOutH, canvas, track, clip) {
+  const pps = pxPerSec();
+
+  // Razor hover guide
+  clipEl.addEventListener('mousemove', e => {
+    if (activeTool !== 'slice') { $('razorGuide').style.display = 'none'; return; }
+    const innerRect = $('timelineInner').getBoundingClientRect();
+    const rawSec = (e.clientX - innerRect.left - HEAD_W) / pps;
+    const cutSec = snapTime(rawSec, e.shiftKey);
+    $('razorGuide').style.display = 'block';
+    $('razorGuide').style.left = `${HEAD_W + cutSec * pps}px`;
+  });
+  clipEl.addEventListener('mouseleave', () => { $('razorGuide').style.display = 'none'; });
+
+  clipEl.addEventListener('mousedown', e => {
+    e.stopPropagation();
+    selectedTrackId = track.id;
+    selectedClipId = clip.id;
+
+    if (activeTool === 'delete') {
+      saveUndo('Delete clip');
+      track.clips = track.clips.filter(x => x.id !== clip.id);
+      selectedClipId = null;
+      render();
+      toast('Clip deleted');
+      return;
+    }
+
+    if (activeTool === 'slice') {
+      const laneRect = clipEl.parentElement.getBoundingClientRect();
+      const rawSec = (e.clientX - laneRect.left) / pps;
+      const cutSec = snapTime(rawSec, e.shiftKey);
+      sliceClipAt(track, clip, cutSec);
+      $('razorGuide').style.display = 'none';
+      return;
+    }
+
+    // Check which handle was grabbed
+    let mode = 'move';
+    if (e.target === leftH) mode = 'resize-left';
+    else if (e.target === rightH) mode = 'resize-right';
+    else if (e.target === fadeInH) mode = 'fade-in';
+    else if (e.target === fadeOutH) mode = 'fade-out';
+    else if (activeTool === 'slip' || e.shiftKey) mode = 'slip';
+
+    saveUndo(mode === 'move' ? 'Move clip' : 'Edit clip');
+    const startX = e.clientX;
+    const origStart = clip.start;
+    const origOffset = clip.offset;
+    const origDur = clip.duration;
+    const origFadeIn = clip.fadeIn;
+    const origFadeOut = clip.fadeOut;
+    const maxBuf = clip.buffer ? clip.buffer.duration : origDur;
+
+    const onMove = ev => {
+      const dxSec = (ev.clientX - startX) / pps;
+      if (mode === 'move') {
+        clip.start = snapTime(origStart + dxSec, ev.altKey);
+        clipEl.style.left = `${clip.start * pps}px`;
+
+        // Allow vertical dragging between tracks
+        const elBelow = document.elementFromPoint(ev.clientX, ev.clientY);
+        const targetLane = elBelow && elBelow.closest('.clip-lane');
+        if (targetLane && targetLane.dataset.trackId !== track.id) {
+          const newTrack = tracks.find(x => x.id === targetLane.dataset.trackId);
+          if (newTrack) {
+            track.clips = track.clips.filter(x => x.id !== clip.id);
+            newTrack.clips.push(clip);
+            track = newTrack;
+            selectedTrackId = newTrack.id;
+            targetLane.appendChild(clipEl);
+          }
+        }
+      } else if (mode === 'resize-left') {
+        const maxDelta = origDur - 0.05;
+        const minDelta = -origOffset;
+        let delta = Math.max(minDelta, Math.min(maxDelta, dxSec));
+        if (!ev.altKey) {
+          const snappedStart = snapTime(origStart + delta, false);
+          delta = Math.max(minDelta, Math.min(maxDelta, snappedStart - origStart));
+        }
+        clip.start = origStart + delta;
+        clip.offset = origOffset + delta;
+        clip.duration = origDur - delta;
+        clipEl.style.left = `${clip.start * pps}px`;
+        clipEl.style.width = `${Math.max(14, clip.duration * pps)}px`;
+        drawClipWave(canvas, clip, track.color);
+      } else if (mode === 'resize-right') {
+        const maxDur = maxBuf - origOffset;
+        let newDur = Math.max(0.05, Math.min(maxDur, origDur + dxSec));
+        if (!ev.altKey) {
+          const snappedEnd = snapTime(origStart + newDur, false);
+          newDur = Math.max(0.05, Math.min(maxDur, snappedEnd - origStart));
+        }
+        clip.duration = newDur;
+        clipEl.style.width = `${Math.max(14, clip.duration * pps)}px`;
+        drawClipWave(canvas, clip, track.color);
+      } else if (mode === 'slip') {
+        const maxOff = Math.max(0, maxBuf - origDur);
+        clip.offset = Math.max(0, Math.min(maxOff, origOffset - dxSec));
+        drawClipWave(canvas, clip, track.color);
+      } else if (mode === 'fade-in') {
+        clip.fadeIn = Math.max(0, Math.min(clip.duration - clip.fadeOut, origFadeIn + dxSec));
+        fadeInH.style.left = `${Math.round(clip.fadeIn * pps)}px`;
+        drawClipWave(canvas, clip, track.color);
+      } else if (mode === 'fade-out') {
+        clip.fadeOut = Math.max(0, Math.min(clip.duration - clip.fadeIn, origFadeOut - dxSec));
+        fadeOutH.style.right = `${Math.round(clip.fadeOut * pps)}px`;
+        drawClipWave(canvas, clip, track.color);
+      }
+      renderInspector();
+    };
+
+    const onUp = () => {
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+      render();
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  });
+}
+
+function sliceClipAt(track, clip, cutSec) {
+  if (cutSec <= clip.start + 0.04 || cutSec >= clip.start + clip.duration - 0.04) {
+    toast('Click inside the clip to slice');
+    return;
+  }
+  saveUndo('Slice clip');
+  const leftDur = cutSec - clip.start;
+  const rightDur = clip.duration - leftDur;
+  const rightClip = {
+    id: uid(),
+    name: clip.name + ' (2)',
+    buffer: clip.buffer,
+    start: cutSec,
+    offset: clip.offset + leftDur,
+    duration: rightDur,
+    gain: clip.gain,
+    fadeIn: 0,
+    fadeOut: clip.fadeOut,
+    reversed: clip.reversed
+  };
+  clip.duration = leftDur;
+  clip.fadeOut = 0;
+  track.clips.push(rightClip);
+  selectedClipId = rightClip.id;
+  render();
+  toast('Sliced clip at ' + cutSec.toFixed(2) + 's');
+}
+
+function renderInspector() {
+  const t = selectedTrack();
+  const sel = findClip(selectedClipId);
+  if (sel) {
+    $('selectedTrackInfo').innerHTML = `<b>${escapeHtml(sel.track.name)}</b><small>Clip: ${escapeHtml(sel.clip.name)} (${sel.clip.duration.toFixed(2)}s)</small>`;
+    $('selectionReadout').textContent = `${sel.clip.name} @ ${sel.clip.start.toFixed(2)}s · len ${sel.clip.duration.toFixed(2)}s`;
+    $('clipGain').value = sel.clip.gain;
+    $('clipGainOut').textContent = `${(20 * Math.log10(Math.max(0.01, sel.clip.gain))).toFixed(1)} dB`;
+    $('clipFadeIn').value = sel.clip.fadeIn;
+    $('fadeInOut').textContent = `${sel.clip.fadeIn.toFixed(2)} s`;
+    $('clipFadeOut').value = sel.clip.fadeOut;
+    $('fadeOutOut').textContent = `${sel.clip.fadeOut.toFixed(2)} s`;
+  } else if (t) {
+    $('selectedTrackInfo').innerHTML = `<b>${escapeHtml(t.name)}</b><small>${t.clips.length} clip(s) on track</small>`;
+    $('selectionReadout').textContent = 'No clip selected';
+  }
+  if (!t) return;
+  $('trackName').value = t.name;
+  $('trackVolume').value = t.gain;
+  $('volumeOut').textContent = `${(20 * Math.log10(Math.max(0.0001, t.gain))).toFixed(1)} dB`;
+  $('trackPan').value = t.pan;
+  $('panOut').textContent = t.pan === 0 ? 'C' : (t.pan < 0 ? `L ${Math.round(-t.pan * 100)}` : `R ${Math.round(t.pan * 100)}`);
+  $('effectsTrackName').textContent = t.name.toUpperCase();
+  ['highpass', 'eq', 'compressor', 'deesser', 'reverb', 'delay'].forEach(k => {
+    $(k).checked = !!t.fx[k];
+  });
+}
+
+function renderMixer() {
+  const root = $('mixerChannels');
+  root.innerHTML = '';
+  tracks.forEach(t => {
+    const ch = document.createElement('div');
+    ch.className = 'channel';
+    ch.innerHTML = `
+      <div class="channel-name" style="color:${t.color}" title="${escapeHtml(t.name)}">${escapeHtml(t.name)}</div>
+      <div class="channel-mid">
+        <div class="channel-meter"><i id="meter-${t.id}"></i></div>
+        <input class="fader" type="range" min="0" max="1.5" step="0.01" value="${t.gain}">
+      </div>
+      <div class="channel-foot"><span>${(20 * Math.log10(Math.max(0.0001, t.gain))).toFixed(1)} dB</span><span>${t.mute ? 'MUTE' : t.solo ? 'SOLO' : 'ON'}</span></div>`;
+    ch.querySelector('input').oninput = e => {
+      t.gain = +e.target.value;
+      applyMix();
+      ch.querySelector('.channel-foot span').textContent = `${(20 * Math.log10(Math.max(0.0001, t.gain))).toFixed(1)} dB`;
+      if (t.id === selectedTrackId) renderInspector();
+    };
+    root.appendChild(ch);
+  });
+}
+
+function applyMix() {
+  if (!audioCtx) return;
+  const anySolo = tracks.some(t => t.solo);
+  tracks.forEach(t => {
+    const active = !(t.mute || (anySolo && !t.solo));
+    t.gainNode.gain.setTargetAtTime(active ? t.gain : 0, now(), 0.015);
+  });
+}
+
+function stopSources() {
+  activeSources.forEach(s => { try { s.stop(); } catch {} try { s.disconnect(); } catch {} });
+  activeSources = [];
+}
+
+function startPlayback() {
+  ensureAudio();
+  audioCtx.resume();
+  if (playing) return;
+  stopSources();
+  playing = true;
+  playStart = now() - playOffset;
+
+  tracks.forEach(t => {
+    t.clips.forEach(c => {
+      if (!c.buffer) return;
+      const clipEnd = c.start + c.duration;
+      if (clipEnd <= playOffset) return;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = c.buffer;
+      const clipGain = audioCtx.createGain();
+      const when = now() + Math.max(0, c.start - playOffset);
+      const passed = Math.max(0, playOffset - c.start);
+      const bufOffset = c.offset + passed;
+      const playDur = Math.max(0.01, c.duration - passed);
+
+      // Apply clip gain + fades accurately
+      clipGain.gain.setValueAtTime(c.gain, when);
+      if (c.fadeIn > 0.005 && passed < c.fadeIn) {
+        const initRatio = passed / c.fadeIn;
+        clipGain.gain.setValueAtTime(c.gain * initRatio, when);
+        clipGain.gain.linearRampToValueAtTime(c.gain, when + (c.fadeIn - passed));
+      }
+      if (c.fadeOut > 0.005) {
+        const fadeStartInClip = Math.max(0, c.duration - c.fadeOut);
+        if (passed < fadeStartInClip) {
+          clipGain.gain.setValueAtTime(c.gain, when + (fadeStartInClip - passed));
+          clipGain.gain.linearRampToValueAtTime(0.0001, when + playDur);
+        } else {
+          const rem = Math.max(0.005, c.duration - passed);
+          clipGain.gain.setValueAtTime(c.gain * (rem / c.fadeOut), when);
+          clipGain.gain.linearRampToValueAtTime(0.0001, when + rem);
+        }
+      }
+
+      src.connect(clipGain);
+      clipGain.connect(t.inputNode);
+      src.start(when, bufOffset, playDur);
+      activeSources.push(src);
+    });
+  });
+
+  $('play').textContent = 'Ⅱ';
+  $('play').classList.add('playing');
+  $('status').textContent = 'Playing';
+  $('footerStatus').textContent = 'Playback running';
+  tick();
+}
+
+function stopPlayback(reset = false) {
+  if (playing) {
+    playOffset = Math.max(0, now() - playStart);
+    stopSources();
+  }
+  playing = false;
+  if (reset) playOffset = 0;
+  cancelAnimationFrame(raf);
+  $('play').textContent = '▶';
+  $('play').classList.remove('playing');
+  $('status').textContent = 'Ready';
+  $('footerStatus').textContent = 'Audio engine idle';
+  $('timeReadout').textContent = formatTime(playOffset);
+  $('masterMeter').style.width = '0%';
+  tracks.forEach(t => { const m = $(`meter-${t.id}`); if (m) m.style.height = '0%'; });
+  updatePlayhead();
+}
+
+function readAnalyserPeak(analyser) {
+  if (!analyser) return 0;
+  const arr = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteTimeDomainData(arr);
+  let peak = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const v = Math.abs((arr[i] - 128) / 128);
+    if (v > peak) peak = v;
+  }
+  return Math.min(100, peak * 150);
+}
+
+function tick() {
+  if (!playing) return;
+  playOffset = now() - playStart;
+  $('timeReadout').textContent = formatTime(playOffset);
+  updatePlayhead();
+  $('masterMeter').style.width = `${readAnalyserPeak(masterAnalyser)}%`;
+  tracks.forEach(t => {
+    const m = $(`meter-${t.id}`);
+    if (m) m.style.height = `${readAnalyserPeak(t.analyser)}%`;
+  });
+  raf = requestAnimationFrame(tick);
+}
+
+function updatePlayhead() {
+  $('playhead').style.left = `${HEAD_W + playOffset * pxPerSec()}px`;
+}
+
+async function importFilesToTrack(files, targetTrack = null, startAt = 0) {
+  ensureAudio();
+  for (const file of files) {
+    if (!file.type.startsWith('audio/')) continue;
+    try {
+      const buf = await audioCtx.decodeAudioData(await file.arrayBuffer());
+      saveUndo('Import audio');
+      const t = targetTrack || makeTrack(file.name.replace(/\.[^.]+$/, ''));
+      const clip = {
+        id: uid(),
+        name: file.name.replace(/\.[^.]+$/, ''),
+        buffer: buf,
+        start: startAt,
+        offset: 0,
+        duration: buf.duration,
+        gain: 1,
+        fadeIn: 0,
+        fadeOut: 0,
+        reversed: false
+      };
+      t.clips.push(clip);
+      selectedTrackId = t.id;
+      selectedClipId = clip.id;
+      toast(`Imported ${file.name}`);
+    } catch {
+      toast(`Could not decode ${file.name}`);
+    }
+  }
+  render();
+}
+
+// Synthesize a clean demo beat + vocal melody so user can immediately test FL-style clip editing
+function loadDemoSession() {
+  ensureAudio();
+  audioCtx.resume();
+  saveUndo('Load demo');
+  const sr = audioCtx.sampleRate;
+  const beatDur = 60 / bpm;
+  const barsDur = beatDur * 16; // 4 bars
+
+  // Beat buffer
+  const beatBuf = audioCtx.createBuffer(2, Math.floor(sr * barsDur), sr);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = beatBuf.getChannelData(ch);
+    for (let i = 0; i < d.length; i++) {
+      const t = i / sr;
+      const beatPos = t % beatDur;
+      const kick = beatPos < 0.18 ? Math.sin(2 * Math.PI * (120 * Math.exp(-beatPos * 18) + 42) * beatPos) * Math.exp(-beatPos * 11) * 0.65 : 0;
+      const hatPos = t % (beatDur / 2);
+      const hat = (hatPos < 0.04 && (Math.floor(t / (beatDur / 2)) % 2 === 1)) ? (Math.random() * 2 - 1) * Math.exp(-hatPos * 60) * 0.16 : 0;
+      const chord = (Math.sin(2 * Math.PI * 220 * t) + Math.sin(2 * Math.PI * 277.18 * t) + Math.sin(2 * Math.PI * 329.63 * t)) * 0.09;
+      d[i] = Math.max(-0.95, Math.min(0.95, kick + hat + chord));
+    }
+  }
+
+  // Vocal-style phrase buffer (4 bars with natural phrases/pauses)
+  const voxBuf = audioCtx.createBuffer(1, Math.floor(sr * barsDur), sr);
+  const vd = voxBuf.getChannelData(0);
+  const notes = [440, 493.88, 554.37, 493.88, 440, 392, 440, 554.37];
+  for (let i = 0; i < vd.length; i++) {
+    const t = i / sr;
+    const step = Math.floor(t / (beatDur * 2));
+    const localT = t % (beatDur * 2);
+    const freq = notes[step % notes.length];
+    const gate = localT < beatDur * 1.45 ? Math.sin(Math.PI * Math.min(1, localT / 0.06)) * Math.exp(-localT * 0.7) : 0;
+    const vibrato = Math.sin(2 * Math.PI * 5.2 * t) * 4;
+    const wave = Math.sin(2 * Math.PI * (freq + vibrato) * t) * 0.45 + Math.sin(2 * Math.PI * (freq * 2) * t) * 0.18 + Math.sin(2 * Math.PI * (freq * 3) * t) * 0.08;
+    vd[i] = wave * gate;
+  }
+
+  const lead = tracks[0];
+  const beatTrack = tracks[3] || tracks[1];
+  lead.clips = [{
+    id: uid(), name: 'Lead Vocal Take 1', buffer: voxBuf,
+    start: 0, offset: 0, duration: barsDur, gain: 1, fadeIn: 0.05, fadeOut: 0.15, reversed: false
+  }];
+  beatTrack.clips = [{
+    id: uid(), name: 'Demo Beat 96 BPM', buffer: beatBuf,
+    start: 0, offset: 0, duration: barsDur, gain: 0.85, fadeIn: 0, fadeOut: 0.1, reversed: false
+  }];
+  selectedTrackId = lead.id;
+  selectedClipId = lead.clips[0].id;
+  render();
+  toast('Loaded Demo Beat & Vocal — try slicing, resizing, and fading clips!');
+}
+
+// Toolbar & transport events
+document.querySelectorAll('#toolGroup .tool').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#toolGroup .tool').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTool = btn.dataset.tool;
+    const labels = { select: 'Select / Resize', slice: 'Razor / Slice', slip: 'Slip Content', draw: 'Paint Copy', delete: 'Delete Clip' };
+    $('toolStatus').textContent = 'Tool: ' + labels[activeTool];
+    $('razorGuide').style.display = 'none';
+  };
+});
+
+$('ruler').addEventListener('mousedown', e => {
+  const rect = $('ruler').getBoundingClientRect();
+  playOffset = snapTime((e.clientX - rect.left) / pxPerSec(), e.shiftKey);
+  $('timeReadout').textContent = formatTime(playOffset);
+  updatePlayhead();
+  if (playing) { stopPlayback(false); startPlayback(); }
+});
+
+$('play').onclick = () => playing ? stopPlayback(false) : startPlayback();
+$('stop').onclick = () => stopPlayback(true);
+$('toStart').onclick = () => stopPlayback(true);
+$('bpmInput').onchange = e => { bpm = Math.max(50, Math.min(220, +e.target.value || 96)); renderRuler(); renderTracks(); };
+$('snapSelect').onchange = e => { snapMode = e.target.value; };
+$('loadDemo').onclick = loadDemoSession;
+$('addTrack').onclick = () => { makeTrack(`Vocal ${tracks.length + 1}`); render(); toast('Track added'); };
+$('importAudio').onclick = () => $('fileInput').click();
+$('fileInput').onchange = e => importFilesToTrack(e.target.files);
+
+$('splitBtn').onclick = () => {
+  const sel = findClip(selectedClipId);
+  if (!sel) { toast('Select a clip first'); return; }
+  sliceClipAt(sel.track, sel.clip, playOffset);
+};
+$('dupBtn').onclick = () => {
+  const sel = findClip(selectedClipId);
+  if (!sel) { toast('Select a clip first'); return; }
+  saveUndo('Duplicate clip');
+  const copy = { ...sel.clip, id: uid(), start: sel.clip.start + sel.clip.duration };
+  sel.track.clips.push(copy);
+  selectedClipId = copy.id;
+  render();
+  toast('Clip duplicated');
+};
+$('normBtn').onclick = () => {
+  const sel = findClip(selectedClipId);
+  if (!sel || !sel.clip.buffer) { toast('Select a clip first'); return; }
+  let peak = 0;
+  const buf = sel.clip.buffer;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  }
+  if (!peak) return;
+  saveUndo('Normalize clip');
+  const out = audioCtx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+  for (let c = 0; c < out.numberOfChannels; c++) {
+    const src = buf.getChannelData(c), dst = out.getChannelData(c);
+    for (let i = 0; i < src.length; i++) dst[i] = src[i] * (0.98 / peak);
+  }
+  sel.clip.buffer = out;
+  render();
+  toast('Normalized to -0.2 dBFS');
+};
+$('revBtn').onclick = () => {
+  const sel = findClip(selectedClipId);
+  if (!sel || !sel.clip.buffer) { toast('Select a clip first'); return; }
+  saveUndo('Reverse clip');
+  const buf = sel.clip.buffer;
+  const out = audioCtx.createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+  for (let c = 0; c < out.numberOfChannels; c++) {
+    const src = buf.getChannelData(c), dst = out.getChannelData(c);
+    for (let i = 0; i < src.length; i++) dst[i] = src[src.length - 1 - i];
+  }
+  sel.clip.buffer = out;
+  sel.clip.reversed = !sel.clip.reversed;
+  render();
+  toast('Clip reversed');
+};
+$('undoBtn').onclick = undo;
+$('removeClipBtn').onclick = () => {
+  const sel = findClip(selectedClipId);
+  if (!sel) { toast('Select a clip first'); return; }
+  saveUndo('Delete clip');
+  sel.track.clips = sel.track.clips.filter(x => x.id !== sel.clip.id);
+  selectedClipId = null;
+  render();
+  toast('Clip deleted');
+};
+
+$('clipGain').oninput = e => {
+  const sel = findClip(selectedClipId);
+  if (!sel) return;
+  sel.clip.gain = +e.target.value;
+  $('clipGainOut').textContent = `${(20 * Math.log10(Math.max(0.01, sel.clip.gain))).toFixed(1)} dB`;
+  renderTracks();
+};
+$('clipFadeIn').oninput = e => {
+  const sel = findClip(selectedClipId);
+  if (!sel) return;
+  sel.clip.fadeIn = Math.min(sel.clip.duration - sel.clip.fadeOut, +e.target.value);
+  $('fadeInOut').textContent = `${sel.clip.fadeIn.toFixed(2)} s`;
+  renderTracks();
+};
+$('clipFadeOut').oninput = e => {
+  const sel = findClip(selectedClipId);
+  if (!sel) return;
+  sel.clip.fadeOut = Math.min(sel.clip.duration - sel.clip.fadeIn, +e.target.value);
+  $('fadeOutOut').textContent = `${sel.clip.fadeOut.toFixed(2)} s`;
+  renderTracks();
+};
+
+$('trackName').onchange = e => { const t = selectedTrack(); if (t) { t.name = e.target.value || 'Track'; render(); } };
+$('trackVolume').oninput = e => { const t = selectedTrack(); if (t) { t.gain = +e.target.value; applyMix(); renderInspector(); renderMixer(); } };
+$('trackPan').oninput = e => { const t = selectedTrack(); if (t) { t.pan = +e.target.value; t.panNode.pan.setTargetAtTime(t.pan, now(), 0.015); renderInspector(); } };
+$('muteTrack').onclick = () => { const t = selectedTrack(); if (t) { t.mute = !t.mute; applyMix(); render(); } };
+$('soloTrack').onclick = () => { const t = selectedTrack(); if (t) { t.solo = !t.solo; applyMix(); render(); } };
+
+['highpass', 'eq', 'compressor', 'deesser', 'reverb', 'delay'].forEach(k => {
+  $(k).onchange = e => {
+    const t = selectedTrack();
+    if (!t) return;
+    t.fx[k] = e.target.checked;
+    syncTrackFX(t);
+    toast(`${t.name}: ${k} ${e.target.checked ? 'on' : 'off'}`);
+  };
+});
+$('limiter').onchange = e => {
+  if (!masterLimiter) return;
+  masterLimiter.ratio.setTargetAtTime(e.target.checked ? 20 : 1, now(), 0.01);
+  toast(`Master Limiter ${e.target.checked ? 'on' : 'bypassed'}`);
+};
+
+$('record').onclick = async () => {
+  ensureAudio();
+  await audioCtx.resume();
+  if (recorder && recorder.state === 'recording') {
+    recorder.stop();
+    stopPlayback(false);
+    return;
+  }
+  try {
+    recordStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    const t = tracks.find(x => x.id === recordingTrackId) || selectedTrack();
+    recStartOffset = playOffset;
+    const input = audioCtx.createMediaStreamSource(recordStream);
+    const dest = audioCtx.createMediaStreamDestination();
+    input.connect(dest);
+    recorder = new MediaRecorder(dest.stream);
+    recordedChunks = [];
+    recorder.ondataavailable = e => { if (e.data.size) recordedChunks.push(e.data); };
+    recorder.onstop = async () => {
+      const blob = new Blob(recordedChunks, { type: recorder.mimeType || 'audio/webm' });
+      const buffer = await audioCtx.decodeAudioData(await blob.arrayBuffer());
+      saveUndo('Record vocal');
+      const clip = { id: uid(), name: `Vocal Take ${t.clips.length + 1}`, buffer, start: recStartOffset, offset: 0, duration: buffer.duration, gain: 1, fadeIn: 0.02, fadeOut: 0.05, reversed: false };
+      t.clips.push(clip);
+      selectedTrackId = t.id;
+      selectedClipId = clip.id;
+      input.disconnect();
+      recordStream.getTracks().forEach(x => x.stop());
+      recordStream = null;
+      $('record').classList.remove('recording');
+      $('status').textContent = 'Ready';
+      render();
+      toast('Recorded vocal take');
+    };
+    recorder.start();
+    startPlayback();
+    $('record').classList.add('recording');
+    $('status').textContent = 'Recording';
+    $('footerStatus').textContent = 'Recording over playback';
+  } catch {
+    toast('Microphone unavailable. Check browser/OS mic permissions.');
+  }
+};
+
+function setZoom(v) {
+  zoom = Math.max(0.25, Math.min(4, v));
+  $('zoomLabel').textContent = `${Math.round(zoom * 100)}%`;
+  renderRuler();
+  renderTracks();
+  updatePlayhead();
+}
+$('zoomIn').onclick = () => setZoom(zoom * 1.25);
+$('zoomOut').onclick = () => setZoom(zoom / 1.25);
+$('fitTimeline').onclick = () => setZoom(1);
+
+$('themeToggle').onclick = () => {
+  const light = document.body.dataset.theme === 'dark';
+  document.body.dataset.theme = light ? 'light' : 'dark';
+  $('themeToggle').textContent = light ? '☾ Dark' : '☼ Light';
+};
+$('newProject').onclick = () => {
+  stopPlayback(true);
+  undoStack = [];
+  seed();
+  selectedClipId = null;
+  render();
+  toast('New session started');
+};
+$('saveProject').onclick = () => {
+  const data = { version: '0.2.0', bpm, tracks: tracks.map(t => ({ name: t.name, gain: t.gain, pan: t.pan, mute: t.mute, solo: t.solo, fx: t.fx, clips: t.clips.map(c => ({ name: c.name, start: c.start, offset: c.offset, duration: c.duration, gain: c.gain, fadeIn: c.fadeIn, fadeOut: c.fadeOut })) })) };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  a.download = 'vocal-studio-session.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Session JSON saved');
+};
+
+$('exportMix').onclick = async () => {
+  const allClips = tracks.flatMap(t => t.clips);
+  if (!allClips.length) { toast('Import, record, or load demo audio first'); return; }
+  toast('Rendering WAV mixdown with FX…');
+  const sr = 48000;
+  const maxDur = Math.max(...tracks.flatMap(t => t.clips.map(c => c.start + c.duration)));
+  const off = new OfflineAudioContext(2, Math.ceil(maxDur * sr), sr);
+  const offMaster = off.createGain();
+  const offLim = off.createDynamicsCompressor();
+  offLim.threshold.value = -1; offLim.ratio.value = $('limiter').checked ? 20 : 1;
+  offMaster.connect(offLim); offLim.connect(off.destination);
+  const offIR = createReverbIR(off);
+  const anySolo = tracks.some(t => t.solo);
+
+  tracks.forEach(t => {
+    if (t.mute || (anySolo && !t.solo) || !t.clips.length) return;
+    const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = t.fx.highpass ? 80 : 10;
+    const eq = off.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = 3200; eq.Q.value = 0.9; eq.gain.value = t.fx.eq ? 3.2 : 0;
+    const de = off.createBiquadFilter(); de.type = 'peaking'; de.frequency.value = 6500; de.Q.value = 2.5; de.gain.value = t.fx.deesser ? -4.5 : 0;
+    const cp = off.createDynamicsCompressor(); cp.threshold.value = t.fx.compressor ? -18 : 0; cp.ratio.value = t.fx.compressor ? 4 : 1;
+    const pan = off.createStereoPanner(); pan.pan.value = t.pan;
+    const tg = off.createGain(); tg.gain.value = t.gain;
+    const dry = off.createGain(); dry.gain.value = 1;
+    const rev = off.createConvolver(); rev.buffer = offIR;
+    const rw = off.createGain(); rw.gain.value = t.fx.reverb ? 0.22 : 0;
+    const del = off.createDelay(1.0); del.delayTime.value = (60 / bpm) * 0.5;
+    const dw = off.createGain(); dw.gain.value = t.fx.delay ? 0.18 : 0;
+
+    hp.connect(eq); eq.connect(de); de.connect(cp);
+    cp.connect(dry); cp.connect(rev); rev.connect(rw); cp.connect(del); del.connect(dw);
+    dry.connect(pan); rw.connect(pan); dw.connect(pan);
+    pan.connect(tg); tg.connect(offMaster);
+
+    t.clips.forEach(c => {
+      if (!c.buffer) return;
+      const src = off.createBufferSource(); src.buffer = c.buffer;
+      const cg = off.createGain();
+      cg.gain.setValueAtTime(c.gain, c.start);
+      if (c.fadeIn > 0.005) { cg.gain.setValueAtTime(0.0001, c.start); cg.gain.linearRampToValueAtTime(c.gain, c.start + c.fadeIn); }
+      if (c.fadeOut > 0.005) { cg.gain.setValueAtTime(c.gain, c.start + c.duration - c.fadeOut); cg.gain.linearRampToValueAtTime(0.0001, c.start + c.duration); }
+      src.connect(cg); cg.connect(hp);
+      src.start(c.start, c.offset, c.duration);
+    });
+  });
+
+  const rendered = await off.startRendering();
+  const wav = bufferToWav(rendered);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+  a.download = 'Vocal-Studio-Mixdown.wav';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('Exported WAV mixdown!');
+};
+
+function bufferToWav(buffer) {
+  const ch = buffer.numberOfChannels, samples = buffer.length, block = ch * 2;
+  const arr = new ArrayBuffer(44 + samples * block), v = new DataView(arr);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + samples * block, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, buffer.sampleRate, true); v.setUint32(28, buffer.sampleRate * block, true);
+  v.setUint16(32, block, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, samples * block, true);
+  let pos = 44;
+  for (let i = 0; i < samples; i++) for (let c = 0; c < ch; c++) {
+    const s = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i]));
+    v.setInt16(pos, s < 0 ? s * 32768 : s * 32767, true);
+    pos += 2;
+  }
+  return arr;
+}
+
+window.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.code === 'Space') { e.preventDefault(); playing ? stopPlayback(false) : startPlayback(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') { e.preventDefault(); $('dupBtn').click(); }
+  if (e.key === 'Delete' || e.key === 'Backspace') { $('removeClipBtn').click(); }
+  if (e.key.toLowerCase() === 'c' && !e.ctrlKey) document.querySelector('[data-tool="slice"]').click();
+  if (e.key.toLowerCase() === 'v' && !e.ctrlKey) document.querySelector('[data-tool="select"]').click();
+  if (e.key.toLowerCase() === 's' && !e.ctrlKey) document.querySelector('[data-tool="slip"]').click();
+  if (e.key.toLowerCase() === 'b' && !e.ctrlKey) document.querySelector('[data-tool="draw"]').click();
+});
+
+seed();
+render();
+updatePlayhead();
+</script>
+</body>
+</html>
