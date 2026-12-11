@@ -1,8 +1,7 @@
 {
-  "name": "vocal-studio-daw",
-  "version": "0.1.0",
-  "description": "A desktop multitrack vocal recording and mixing workstation",
-  "author": "Vocal Studio contributors",
+  "name": "studio-one-vocal-daw",
+  "version": "1.0.0",
+  "description": "Single-window vocal and multitrack DAW modeled on Studio One using Web Audio API",
   "license": "MIT",
   "main": "main.js",
   "scripts": {
@@ -17,30 +16,18 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.vocalstudio.daw",
-    "productName": "Vocal Studio",
+    "appId": "com.studioone.vocaldaw",
+    "productName": "Studio One Vocal DAW",
     "directories": {
       "output": "dist"
     },
     "files": [
       "index.html",
       "main.js",
-      "renderer.js",
-      "styles.css",
       "package.json"
     ],
-    "win": {
-      "target": ["nsis"]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
-    },
-    "mac": {
-      "target": ["dmg"]
-    },
-    "linux": {
-      "target": ["AppImage"]
-    }
+    "win": { "target": ["nsis"] },
+    "mac": { "target": ["dmg"] },
+    "linux": { "target": ["AppImage"] }
   }
 }
