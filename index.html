@@ -621,57 +621,7 @@
   <main class="container">
     <section id="expertise">
       <h2 class="sec-title">Expertise</h2>
-      <div class="expertise-grid">
-        <article class="exp-pillar">
-          <div class="pillar-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-          </div>
-          <h3>Technical Support &amp; Diagnostics</h3>
-          <p>Diagnosing hardware, software, and connectivity faults, guiding users step by step, analysing system logs, and managing escalations and KYC verification records.</p>
-          <div class="stack-label">Core Toolkit</div>
-          <div class="chip-wrap">
-            <span class="chip">Windows OS</span>
-            <span class="chip">Hardware &amp; Software</span>
-            <span class="chip">Log Analysis</span>
-            <span class="chip">KYC Verification</span>
-            <span class="chip">Escalation</span>
-            <span class="chip">MS Office</span>
-          </div>
-        </article>
-
-        <article class="exp-pillar">
-          <div class="pillar-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
-          </div>
-          <h3>Networking &amp; Broadband Setup</h3>
-          <p>Configuring customer routers and supporting Home Broadband installations across LAN, Wi-Fi, and core IP addressing and name resolution services.</p>
-          <div class="stack-label">Network Stack</div>
-          <div class="chip-wrap">
-            <span class="chip">Router Config</span>
-            <span class="chip">LAN &amp; Wi-Fi</span>
-            <span class="chip">TCP/IP</span>
-            <span class="chip">DNS</span>
-            <span class="chip">DHCP</span>
-            <span class="chip">Home Broadband</span>
-          </div>
-        </article>
-
-        <article class="exp-pillar">
-          <div class="pillar-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          </div>
-          <h3>Web &amp; Systems Engineering</h3>
-          <p>Building offline-first web applications such as Kwacha Cuban alongside Level 4–6 Computer Engineering training in IT security, servers, and virtualisation.</p>
-          <div class="stack-label">Systems &amp; Web</div>
-          <div class="chip-wrap">
-            <span class="chip">HTML / CSS / JS</span>
-            <span class="chip">IT Security</span>
-            <span class="chip">Server Mgmt</span>
-            <span class="chip">Virtualisation</span>
-            <span class="chip">English &amp; Chichewa</span>
-          </div>
-        </article>
-      </div>
+      <div class="expertise-grid" id="expertiseGrid"></div>
     </section>
 
     <section id="experience">
@@ -772,13 +722,14 @@
         <h3>Export Portfolio / CV</h3>
         <button class="btn" id="closeExport">Close</button>
       </div>
-      <p style="color:var(--muted);font-size:13px;margin:0 0 14px">Choose which sections to include in your exported document, then pick a file format.</p>
+      <p id="exportDesc" style="color:var(--muted);font-size:13px;margin:0 0 16px">Download Joseph Kampenya&apos;s complete CV &amp; portfolio in your preferred format.</p>
 
-      <div class="export-actions-head">
-        <span>Include Sections</span>
-        <button id="toggleAllExport">Select / Clear All</button>
-      </div>
-      <div class="export-grid" id="exportChecks">
+      <div id="ownerExportSection" style="display:none">
+        <div class="export-actions-head">
+          <span>Include Sections (Owner Only)</span>
+          <button id="toggleAllExport">Select / Clear All</button>
+        </div>
+        <div class="export-grid" id="exportChecks">
         <label class="chk-card"><input type="checkbox" value="header" checked> Header &amp; Contact</label>
         <label class="chk-card"><input type="checkbox" value="profile" checked> Professional Profile</label>
         <label class="chk-card"><input type="checkbox" value="kwacha" checked> Kwacha Cuban Project</label>
@@ -787,6 +738,7 @@
         <label class="chk-card"><input type="checkbox" value="skills" checked> Core Skills</label>
         <label class="chk-card"><input type="checkbox" value="education" checked> Education</label>
         <label class="chk-card"><input type="checkbox" value="referees" checked> Referees</label>
+        </div>
       </div>
 
       <div class="export-actions-head"><span>Download Format</span></div>
@@ -827,6 +779,18 @@
       <label class="field">Secondary Phone<input id="inPhone2" value="+265 899 713 900"></label>
       <label class="field">Email<input id="inEmail" value="josephkampenya212@gmail.com"></label>
       <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase">Expertise</span>
+        <button class="btn" id="addPillarBtn" style="padding:4px 9px;font-size:11px">＋ Add Pillar</button>
+      </div>
+      <div id="expPillarEditorList" style="display:flex;flex-direction:column;gap:10px"></div>
+
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase">Projects &amp; Capabilities</span>
+        <button class="btn" id="addCapBtn" style="padding:4px 9px;font-size:11px">＋ Add Project</button>
+      </div>
+      <div id="capEditorList" style="display:flex;flex-direction:column;gap:10px"></div>
+
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase">Professional Experience</span>
         <button class="btn" id="addExpBtn" style="padding:4px 9px;font-size:11px">＋ Add Role</button>
       </div>
@@ -842,9 +806,37 @@
   </div>
 
   <div class="toast" id="toast"></div>
+  <script id="portfolioStateData" type="application/json"></script>
 
   <script>
-    const CAPABILITIES = [
+    let EXPERTISE = [
+      {
+        title: 'Technical Support & Diagnostics',
+        summary: 'Diagnosing hardware, software, and connectivity faults, guiding users step by step, analysing system logs, and managing escalations and KYC verification records.',
+        stackLabel: 'Core Toolkit',
+        chips: ['Windows OS', 'Hardware & Software', 'Log Analysis', 'KYC Verification', 'Escalation', 'MS Office'],
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+        visible: true
+      },
+      {
+        title: 'Networking & Broadband Setup',
+        summary: 'Configuring customer routers and supporting Home Broadband installations across LAN, Wi-Fi, and core IP addressing and name resolution services.',
+        stackLabel: 'Network Stack',
+        chips: ['Router Config', 'LAN & Wi-Fi', 'TCP/IP', 'DNS', 'DHCP', 'Home Broadband'],
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>',
+        visible: true
+      },
+      {
+        title: 'Web & Systems Engineering',
+        summary: 'Building offline-first web applications such as Kwacha Cuban alongside Level 4–6 Computer Engineering training in IT security, servers, and virtualisation.',
+        stackLabel: 'Systems & Web',
+        chips: ['HTML / CSS / JS', 'IT Security', 'Server Mgmt', 'Virtualisation', 'English & Chichewa'],
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>',
+        visible: true
+      }
+    ];
+
+    let CAPABILITIES = [
       {
         id: 'c-kwacha', cat: 'web', year: 'Live Web App', title: 'Kwacha Cuban',
         summary: 'A private, offline-first Malawian Kwacha (MK) budget and expense tracker that calculates your Daily Budget Left in real time.',
@@ -876,7 +868,7 @@
       }
     ];
 
-    const EXPERIENCE = [
+    let EXPERIENCE = [
       {
         role: 'Technical Support Executive (Sun King Campaign)',
         org: 'iSon Xperiences, Lilongwe',
@@ -926,7 +918,7 @@
       'Malawi School Certificate of Education (MSCE), Sosten Gwengwe Foundation (2021)'
     ];
 
-    const REFEREES = [
+    let REFEREES = [
       { name: 'Mr. Sama Lubani', title: 'Senior Supervisor, iSon Xperiences', contact: '+265 993 700 929 | samalubani@isonxperiences.com' },
       { name: 'Mr. Steven Mononga', title: 'Sales Supervisor, Airtel Malawi', contact: '+265 993 863 718' },
       { name: 'Mr. Chikontha', title: 'Head of ICT Department, Lilongwe Technical College', contact: '+265 999 308 959 | williamschikontha@gmail.com' }
@@ -945,7 +937,7 @@
     function renderGrid() {
       const grid = document.getElementById('projectGrid');
       grid.innerHTML = '';
-      CAPABILITIES.filter(p => activeCat === 'all' || p.cat === activeCat).forEach(p => {
+      CAPABILITIES.filter(p => p.visible !== false && (activeCat === 'all' || p.cat === activeCat)).forEach(p => {
         const card = document.createElement('article');
         card.className = 'card';
         card.innerHTML = `
@@ -1001,7 +993,7 @@
       const grid = document.getElementById('refGrid');
       if (!grid) return;
       grid.innerHTML = '';
-      REFEREES.forEach(r => {
+      REFEREES.filter(r => r.visible !== false).forEach(r => {
         const card = document.createElement('div');
         card.className = 'ref-card';
         card.innerHTML = `<b>${escHtml(r.name)}</b><small>${escHtml(r.title)}</small><div class="ref-contact">${escHtml(r.contact).replace(/\s*\|\s*/g, '<br>')}</div>`;
@@ -1051,7 +1043,7 @@
       const list = document.getElementById('expList');
       if (!list) return;
       list.innerHTML = '';
-      EXPERIENCE.forEach(e => {
+      EXPERIENCE.filter(e => e.visible !== false).forEach(e => {
         const card = document.createElement('article');
         card.className = 'timeline-item';
         card.innerHTML = `
@@ -1067,7 +1059,7 @@
       const list = document.getElementById('expEditorList');
       if (!list) return;
       list.innerHTML = '';
-      EXPERIENCE.forEach((e, idx) => {
+      EXPERIENCE.filter(e => e.visible !== false).forEach((e, idx) => {
         const box = document.createElement('div');
         box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
         box.innerHTML = `
@@ -1187,11 +1179,18 @@
     const _origRenderRef = renderReferees;
     renderReferees = function() { _origRenderRef(); setupKineticScroll(); };
 
+    const _origRenderExpertise = renderExpertise;
+    renderExpertise = function() { _origRenderExpertise(); setupKineticScroll(); };
+
+    renderExpertise();
+    renderPillarEditor();
     renderGrid();
+    renderCapEditor();
     renderExperience();
     renderExpEditor();
     renderReferees();
     renderRefEditor();
+    savePortfolioState();
     setupKineticScroll();
     onKineticScroll();
       };
@@ -1276,6 +1275,14 @@
 
     function setOwnerUnlocked(on) {
       editBtnEl.style.display = on ? 'inline-flex' : 'none';
+      const ownerExp = document.getElementById('ownerExportSection');
+      const expDesc = document.getElementById('exportDesc');
+      if (ownerExp) ownerExp.style.display = on ? 'block' : 'none';
+      if (expDesc) {
+        expDesc.textContent = on
+          ? 'Choose which sections to include in your exported document, then pick a file format.'
+          : "Download Joseph Kampenya's complete CV & portfolio in your preferred format.";
+      }
       try {
         if (on) localStorage.setItem('jk_owner_unlocked', '1');
         else localStorage.removeItem('jk_owner_unlocked');
@@ -1352,6 +1359,10 @@
 
     function getSelectedSections() {
       const set = new Set();
+      if (editBtnEl.style.display === 'none') {
+        document.querySelectorAll('#exportChecks input').forEach(b => set.add(b.value));
+        return set;
+      }
       document.querySelectorAll('#exportChecks input:checked').forEach(b => set.add(b.value));
       return set;
     }
@@ -1407,7 +1418,7 @@
       }
       if (sel.has('experience')) {
         lines.push(h2('Professional Experience'));
-        EXPERIENCE.forEach(e => {
+        EXPERIENCE.filter(e => e.visible !== false).forEach(e => {
           lines.push(isMd ? `\n### ${e.role} — ${e.org} (${e.period})` : `\n${e.role} | ${e.org} (${e.period})`);
           e.bullets.forEach(x => lines.push(b(x)));
         });
@@ -1552,7 +1563,7 @@
       }
       if (sel.has('experience')) {
         body += secHeader('PROFESSIONAL EXPERIENCE');
-        EXPERIENCE.forEach(e => {
+        EXPERIENCE.filter(e => e.visible !== false).forEach(e => {
           body += `<w:p><w:pPr><w:spacing w:before="90" w:after="20"/><w:tabs><w:tab w:val="right" w:pos="9746"/></w:tabs></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="111827"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr><w:t>${xEsc(e.role)}</w:t></w:r><w:r><w:tab/></w:r><w:r><w:rPr>${rFont}<w:b/><w:color w:val="1E4B85"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t>${xEsc(e.period)}</w:t></w:r></w:p>`;
           body += para(e.org, { size: 19, italic: true, color: '4B5563', before: 0, after: 45 });
           e.bullets.forEach(b => { body += bulletPara(b); });
@@ -1566,7 +1577,7 @@
       }
       if (sel.has('capabilities')) {
         body += secHeader('KEY ICT CAPABILITIES');
-        CAPABILITIES.slice(1).forEach(c => {
+        CAPABILITIES.filter(c => c.visible !== false && c.id !== 'c-kwacha').forEach(c => {
           body += `<w:p><w:pPr><w:spacing w:before="20" w:after="55" w:line="255" w:lineRule="auto"/><w:ind w:left="340" w:hanging="180"/></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="1E4B85"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">•  </w:t></w:r><w:r><w:rPr>${rFont}<w:b/><w:color w:val="111827"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${xEsc(c.title)} (${xEsc(c.year)}): </w:t></w:r><w:r><w:rPr>${rFont}<w:color w:val="1F2937"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${xEsc(c.summary)}</w:t></w:r></w:p>`;
         });
       }
@@ -1705,7 +1716,7 @@
 
       if (sel.has('capabilities')) {
         secHead('CORE ICT CAPABILITIES');
-        CAPABILITIES.slice(1).forEach(c => {
+        CAPABILITIES.filter(c => c.visible !== false && c.id !== 'c-kwacha').forEach(c => {
           ensureSpace(24);
           drawText(`${c.title} (${c.year})`, ML, y, 9.8, true, '0.12 0.16 0.22');
           y -= 12.5;
@@ -1716,7 +1727,7 @@
 
       if (sel.has('experience')) {
         secHead('PROFESSIONAL EXPERIENCE');
-        EXPERIENCE.forEach(e => {
+        EXPERIENCE.filter(e => e.visible !== false).forEach(e => {
           ensureSpace(38);
           drawText(e.role, ML, y, 10.3, true, '0.10 0.14 0.20');
           drawRight(e.period, MR, y, 9.2, true, '0.16 0.38 0.62');
@@ -1740,7 +1751,7 @@
 
       if (sel.has('referees')) {
         secHead('REFEREES');
-        REFEREES.forEach(r => {
+        REFEREES.filter(r => r.visible !== false).forEach(r => {
           ensureSpace(26);
           drawText(r.name, ML, y, 9.8, true, '0.10 0.14 0.20');
           drawRight(r.contact, MR, y, 8.8, false, '0.16 0.38 0.62');
@@ -1910,7 +1921,7 @@
       // Slide 4: Core ICT Capabilities (3 Cards)
       if (sel.has('capabilities')) {
         const s4 = [...headerBar('Core ICT Capabilities', 'Practice Areas')];
-        CAPABILITIES.slice(1).forEach((c, idx) => {
+        CAPABILITIES.filter(c => c.visible !== false && c.id !== 'c-kwacha').forEach((c, idx) => {
           const cx = 0.65 + idx * 4.1;
           s4.push(rect(cx, 1.45, 3.82, 5.2, 'FFFFFF', 'D6DEE8'));
           s4.push(rect(cx, 1.45, 3.82, 0.1, idx === 1 ? '38E2B8' : '1E4B85'));
@@ -1928,7 +1939,7 @@
       if (sel.has('experience')) {
         const s5 = [...headerBar('Professional Experience', 'Career Timeline')];
         let ey = 1.25;
-        EXPERIENCE.forEach((e, idx) => {
+        EXPERIENCE.filter(e => e.visible !== false).forEach((e, idx) => {
           const bh = idx === 0 ? 2.05 : 1.55;
           s5.push(rect(0.65, ey, 12.03, bh, 'FFFFFF', 'D6DEE8'));
           s5.push(rect(0.65, ey, 0.1, bh, idx === 0 ? '38E2B8' : '1E4B85'));
@@ -1957,7 +1968,7 @@
           s6.push(rect(rx, 1.4, rw, 5.2, 'FFFFFF', 'D6DEE8'));
           s6.push(rect(rx, 1.4, rw, 0.08, '38E2B8'));
           const refParas = [{ text: 'REFEREES', size: 13, bold: true, color: '1E4B85', after: 14 }];
-          REFEREES.forEach(r => {
+          REFEREES.filter(r => r.visible !== false).forEach(r => {
             refParas.push({ text: r.name, size: 13, bold: true, color: '101826', after: 2 });
             refParas.push({ text: r.title, size: 11.5, color: '4F5B6B', after: 2 });
             refParas.push({ text: r.contact, size: 11.5, bold: true, color: '1E4B85', after: 14 });
@@ -2037,11 +2048,170 @@
       return String(str).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     }
 
+    function savePortfolioState() {
+      const el = document.getElementById('portfolioStateData');
+      if (el) {
+        el.textContent = JSON.stringify({ EXPERTISE, CAPABILITIES, EXPERIENCE, REFEREES });
+      }
+    }
+
+    (function loadPortfolioState() {
+      try {
+        const el = document.getElementById('portfolioStateData');
+        if (el && el.textContent.trim()) {
+          const parsed = JSON.parse(el.textContent);
+          if (Array.isArray(parsed.EXPERTISE)) EXPERTISE = parsed.EXPERTISE;
+          if (Array.isArray(parsed.CAPABILITIES)) CAPABILITIES = parsed.CAPABILITIES;
+          if (Array.isArray(parsed.EXPERIENCE)) EXPERIENCE = parsed.EXPERIENCE;
+          if (Array.isArray(parsed.REFEREES)) REFEREES = parsed.REFEREES;
+        }
+      } catch {}
+    })();
+
+    function renderExpertise() {
+      const grid = document.getElementById('expertiseGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      EXPERTISE.filter(x => x.visible !== false).forEach(x => {
+        const card = document.createElement('article');
+        card.className = 'exp-pillar';
+        card.innerHTML = `
+          <div class="pillar-icon">${x.icon || '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>'}</div>
+          <h3>${escHtml(x.title)}</h3>
+          <p>${escHtml(x.summary)}</p>
+          <div class="stack-label">${escHtml(x.stackLabel || 'Toolkit')}</div>
+          <div class="chip-wrap">${(x.chips || []).map(c => `<span class="chip">${escHtml(c)}</span>`).join('')}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderPillarEditor() {
+      const list = document.getElementById('expPillarEditorList');
+      if (!list) return;
+      list.innerHTML = '';
+      EXPERTISE.forEach((x, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer">
+              <input type="checkbox" data-pv="${idx}" ${x.visible !== false ? 'checked' : ''} style="accent-color:var(--accent)"> Show Pillar ${idx + 1}
+            </label>
+            <button class="btn" data-del-p="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
+          </div>
+          <label class="field">Title<input data-pk="title" data-pi="${idx}" value="${escHtml(x.title)}"></label>
+          <label class="field">Summary<textarea data-pk="summary" data-pi="${idx}" rows="2">${escHtml(x.summary)}</textarea></label>
+          <label class="field">Chips (comma-separated)<input data-pk="chips" data-pi="${idx}" value="${escHtml((x.chips || []).join(', '))}"></label>
+        `;
+        box.querySelector('[data-pv]').addEventListener('change', ev => {
+          EXPERTISE[+ev.target.dataset.pv].visible = ev.target.checked;
+          savePortfolioState();
+          renderExpertise();
+        });
+        box.querySelectorAll('input:not([type=checkbox]), textarea').forEach(inp => {
+          inp.addEventListener('input', ev => {
+            const i = +ev.target.dataset.pi;
+            const k = ev.target.dataset.pk;
+            if (k === 'chips') EXPERTISE[i].chips = ev.target.value.split(',').map(s => s.trim()).filter(Boolean);
+            else EXPERTISE[i][k] = ev.target.value;
+            savePortfolioState();
+            renderExpertise();
+          });
+        });
+        box.querySelector('[data-del-p]').onclick = () => {
+          EXPERTISE.splice(idx, 1);
+          savePortfolioState();
+          renderExpertise();
+          renderPillarEditor();
+        };
+        list.appendChild(box);
+      });
+    }
+
+    document.getElementById('addPillarBtn').onclick = () => {
+      EXPERTISE.push({
+        title: 'New Expertise',
+        summary: 'Key capability summary.',
+        stackLabel: 'Toolkit',
+        chips: ['Skill 1', 'Skill 2'],
+        icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>',
+        visible: true
+      });
+      savePortfolioState();
+      renderExpertise();
+      renderPillarEditor();
+    };
+
+    function renderCapEditor() {
+      const list = document.getElementById('capEditorList');
+      if (!list) return;
+      list.innerHTML = '';
+      CAPABILITIES.forEach((c, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer">
+              <input type="checkbox" data-cv="${idx}" ${c.visible !== false ? 'checked' : ''} style="accent-color:var(--accent)"> Show Item ${idx + 1}
+            </label>
+            <button class="btn" data-del-c="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
+          </div>
+          <label class="field">Title<input data-ck="title" data-ci="${idx}" value="${escHtml(c.title)}"></label>
+          <label class="field">Category (web / support / networks / operations)<input data-ck="cat" data-ci="${idx}" value="${escHtml(c.cat)}"></label>
+          <label class="field">Org / Label<input data-ck="year" data-ci="${idx}" value="${escHtml(c.year)}"></label>
+          <label class="field">Summary<textarea data-ck="summary" data-ci="${idx}" rows="2">${escHtml(c.summary)}</textarea></label>
+          <label class="field">Tags (comma-separated)<input data-ck="tags" data-ci="${idx}" value="${escHtml((c.tags || []).join(', '))}"></label>
+          <label class="field">Live URL (optional)<input data-ck="url" data-ci="${idx}" value="${escHtml(c.url || '')}"></label>
+        `;
+        box.querySelector('[data-cv]').addEventListener('change', ev => {
+          CAPABILITIES[+ev.target.dataset.cv].visible = ev.target.checked;
+          savePortfolioState();
+          renderGrid();
+        });
+        box.querySelectorAll('input:not([type=checkbox]), textarea').forEach(inp => {
+          inp.addEventListener('input', ev => {
+            const i = +ev.target.dataset.ci;
+            const k = ev.target.dataset.ck;
+            if (k === 'tags') CAPABILITIES[i].tags = ev.target.value.split(',').map(s => s.trim()).filter(Boolean);
+            else if (k === 'cat') CAPABILITIES[i].cat = ev.target.value.trim().toLowerCase() || 'operations';
+            else CAPABILITIES[i][k] = ev.target.value;
+            savePortfolioState();
+            renderGrid();
+          });
+        });
+        box.querySelector('[data-del-c]').onclick = () => {
+          CAPABILITIES.splice(idx, 1);
+          savePortfolioState();
+          renderGrid();
+          renderCapEditor();
+        };
+        list.appendChild(box);
+      });
+    }
+
+    document.getElementById('addCapBtn').onclick = () => {
+      CAPABILITIES.push({
+        id: 'c-' + Date.now(),
+        cat: 'web',
+        year: 'Project',
+        title: 'New Project',
+        summary: 'Short project summary.',
+        detail: 'Detailed description of the project or capability.',
+        tags: ['Tag 1', 'Tag 2'],
+        url: '',
+        shape: 'M25 110 C75 30, 145 30, 175 80 S265 130, 315 50',
+        visible: true
+      });
+      savePortfolioState();
+      renderGrid();
+      renderCapEditor();
+    };
+
     function renderReferees() {
       const grid = document.getElementById('refGrid');
       if (!grid) return;
       grid.innerHTML = '';
-      REFEREES.forEach(r => {
+      REFEREES.filter(r => r.visible !== false).forEach(r => {
         const card = document.createElement('div');
         card.className = 'ref-card';
         card.innerHTML = `<b>${escHtml(r.name)}</b><small>${escHtml(r.title)}</small><div class="ref-contact">${escHtml(r.contact).replace(/\s*\|\s*/g, '<br>')}</div>`;
@@ -2058,21 +2228,30 @@
         box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:11px;font-weight:700;color:var(--accent)">Referee ${idx + 1}</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer">
+              <input type="checkbox" data-rv="${idx}" ${r.visible !== false ? 'checked' : ''} style="accent-color:var(--accent)"> Show Referee ${idx + 1}
+            </label>
             <button class="btn" data-del="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
           </div>
           <label class="field">Name<input data-k="name" data-i="${idx}" value="${escHtml(r.name)}"></label>
           <label class="field">Title / Org<input data-k="title" data-i="${idx}" value="${escHtml(r.title)}"></label>
           <label class="field">Phone / Email<input data-k="contact" data-i="${idx}" value="${escHtml(r.contact)}"></label>
         `;
-        box.querySelectorAll('input').forEach(inp => {
+        box.querySelector('[data-rv]').addEventListener('change', ev => {
+          REFEREES[+ev.target.dataset.rv].visible = ev.target.checked;
+          savePortfolioState();
+          renderReferees();
+        });
+        box.querySelectorAll('input:not([type=checkbox])').forEach(inp => {
           inp.addEventListener('input', e => {
             REFEREES[+e.target.dataset.i][e.target.dataset.k] = e.target.value;
+            savePortfolioState();
             renderReferees();
           });
         });
         box.querySelector('[data-del]').onclick = () => {
           REFEREES.splice(idx, 1);
+          savePortfolioState();
           renderReferees();
           renderRefEditor();
         };
@@ -2081,17 +2260,17 @@
     }
 
     document.getElementById('addRefBtn').onclick = () => {
-      REFEREES.push({ name: 'New Referee', title: 'Role / Organization', contact: 'Phone | Email' });
+      REFEREES.push({ name: 'New Referee', title: 'Role / Organization', contact: 'Phone | Email', visible: true });
+      savePortfolioState();
       renderReferees();
       renderRefEditor();
     };
-
 
     function renderExperience() {
       const list = document.getElementById('expList');
       if (!list) return;
       list.innerHTML = '<div class="timeline-progress" id="timelineProgress"></div>';
-      EXPERIENCE.forEach(e => {
+      EXPERIENCE.filter(e => e.visible !== false).forEach(e => {
         const card = document.createElement('article');
         card.className = 'timeline-item';
         card.innerHTML = `
@@ -2112,7 +2291,9 @@
         box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:11px;font-weight:700;color:var(--accent)">Role ${idx + 1}</span>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--accent);cursor:pointer">
+              <input type="checkbox" data-ev="${idx}" ${e.visible !== false ? 'checked' : ''} style="accent-color:var(--accent)"> Show Role ${idx + 1}
+            </label>
             <button class="btn" data-del-exp="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
           </div>
           <label class="field">Role Title<input data-ek="role" data-ei="${idx}" value="${escHtml(e.role)}"></label>
@@ -2120,7 +2301,12 @@
           <label class="field">Dates / Period<input data-ek="period" data-ei="${idx}" value="${escHtml(e.period)}"></label>
           <label class="field">Highlights (one per line)<textarea data-ek="bullets" data-ei="${idx}" rows="3">${escHtml(e.bullets.join('\n'))}</textarea></label>
         `;
-        box.querySelectorAll('input, textarea').forEach(inp => {
+        box.querySelector('[data-ev]').addEventListener('change', ev => {
+          EXPERIENCE[+ev.target.dataset.ev].visible = ev.target.checked;
+          savePortfolioState();
+          renderExperience();
+        });
+        box.querySelectorAll('input:not([type=checkbox]), textarea').forEach(inp => {
           inp.addEventListener('input', ev => {
             const i = +ev.target.dataset.ei;
             const k = ev.target.dataset.ek;
@@ -2129,11 +2315,13 @@
             } else {
               EXPERIENCE[i][k] = ev.target.value;
             }
+            savePortfolioState();
             renderExperience();
           });
         });
         box.querySelector('[data-del-exp]').onclick = () => {
           EXPERIENCE.splice(idx, 1);
+          savePortfolioState();
           renderExperience();
           renderExpEditor();
         };
@@ -2142,7 +2330,8 @@
     }
 
     document.getElementById('addExpBtn').onclick = () => {
-      EXPERIENCE.unshift({ role: 'New Role', org: 'Organization', period: 'Dates', bullets: ['Key responsibility or achievement'] });
+      EXPERIENCE.unshift({ role: 'New Role', org: 'Organization', period: 'Dates', bullets: ['Key responsibility or achievement'], visible: true });
+      savePortfolioState();
       renderExperience();
       renderExpEditor();
     };
