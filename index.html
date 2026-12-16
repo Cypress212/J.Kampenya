@@ -316,7 +316,7 @@
         <option value="slate">Nordic Slate</option>
         <option value="olive">Deep Olive</option>
       </select>
-      <button class="btn" id="editBtn">Edit Info</button>
+      <button class="btn" id="editBtn" style="display:none">Edit Info</button>
       <button class="btn primary" id="openExportBtn">Export Doc / CV</button>
     </div>
   </header>
@@ -515,6 +515,19 @@
     </div>
   </div>
 
+  <!-- Owner Unlock Modal (Hidden from visitors) -->
+  <div class="backdrop" id="ownerPinBackdrop">
+    <div class="modal" style="max-width:360px">
+      <div class="modal-head">
+        <h3>Owner Access</h3>
+        <button class="btn" id="closePinModal">Cancel</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 12px">Enter your Owner PIN to unlock editing on this device.</p>
+      <label class="field">Owner PIN<input id="ownerPinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter PIN"></label>
+      <button class="btn primary" id="unlockOwnerBtn" style="width:100%;margin-top:12px;justify-content:center">Unlock Edit Mode</button>
+    </div>
+  </div>
+
   <!-- Live Customize Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop">
     <div class="drawer" id="drawerCard">
@@ -531,6 +544,7 @@
       <label class="field">Secondary Phone<input id="inPhone2" value="+265 899 713 900"></label>
       <label class="field">Email<input id="inEmail" value="josephkampenya212@gmail.com"></label>
       <button class="btn primary" id="downloadHtmlBtn" style="margin-top:6px">Download Portfolio Site (.html)</button>
+      <button class="btn" id="lockOwnerBtn" style="justify-content:center">Lock &amp; Hide Edit Button</button>
     </div>
   </div>
 
@@ -738,9 +752,82 @@
 
     document.getElementById('downloadHtmlBtn').onclick = () => {
       drawer.classList.remove('open');
-      downloadBlob(new Blob(['<!doctype html>\n' + document.documentElement.outerHTML], { type: 'text/html' }), 'joseph-kampenya-portfolio.html');
-      toast('Downloaded full portfolio site (.html)');
+      const wasUnlocked = editBtnEl.style.display !== 'none';
+      editBtnEl.style.display = 'none';
+      const htmlOut = '<!doctype html>\n' + document.documentElement.outerHTML;
+      if (wasUnlocked) editBtnEl.style.display = 'inline-flex';
+      downloadBlob(new Blob([htmlOut], { type: 'text/html' }), 'index.html');
+      toast('Downloaded visitor-safe index.html (Edit button hidden)');
     };
+    // Owner-Only Edit Mode (Visitors never see Edit Info)
+    const OWNER_PIN = '2120';
+    const editBtnEl = document.getElementById('editBtn');
+    const pinBackdrop = document.getElementById('ownerPinBackdrop');
+    const pinInput = document.getElementById('ownerPinInput');
+
+    function setOwnerUnlocked(on) {
+      editBtnEl.style.display = on ? 'inline-flex' : 'none';
+      try {
+        if (on) localStorage.setItem('jk_owner_unlocked', '1');
+        else localStorage.removeItem('jk_owner_unlocked');
+      } catch {}
+    }
+
+    try {
+      if (localStorage.getItem('jk_owner_unlocked') === '1') setOwnerUnlocked(true);
+    } catch {}
+
+    function openOwnerPrompt() {
+      if (editBtnEl.style.display !== 'none') { drawer.classList.add('open'); return; }
+      pinInput.value = '';
+      pinBackdrop.classList.add('open');
+      setTimeout(() => pinInput.focus(), 50);
+    }
+
+    document.getElementById('closePinModal').onclick = () => pinBackdrop.classList.remove('open');
+    pinBackdrop.onclick = e => { if (e.target === pinBackdrop) pinBackdrop.classList.remove('open'); };
+
+    document.getElementById('unlockOwnerBtn').onclick = () => {
+      if (pinInput.value === OWNER_PIN) {
+        pinBackdrop.classList.remove('open');
+        setOwnerUnlocked(true);
+        toast('Owner edit mode unlocked');
+      } else {
+        toast('Incorrect PIN');
+      }
+    };
+    pinInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('unlockOwnerBtn').click();
+    });
+
+    document.getElementById('lockOwnerBtn').onclick = () => {
+      drawer.classList.remove('open');
+      setOwnerUnlocked(false);
+      toast('Edit mode locked & hidden');
+    };
+
+    // Secret triggers for the owner only: Ctrl+Shift+E, ?owner=1, or triple-click brand dot
+    window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+        e.preventDefault();
+        openOwnerPrompt();
+      }
+    });
+    if (new URLSearchParams(window.location.search).get('owner') === '1') {
+      openOwnerPrompt();
+    }
+    let brandClicks = 0, brandTimer = null;
+    document.querySelector('.brand').addEventListener('click', e => {
+      brandClicks++;
+      clearTimeout(brandTimer);
+      brandTimer = setTimeout(() => { brandClicks = 0; }, 700);
+      if (brandClicks >= 3) {
+        e.preventDefault();
+        brandClicks = 0;
+        openOwnerPrompt();
+      }
+    });
+
 
     // Export Modal Logic
     const exportBackdrop = document.getElementById('exportBackdrop');
