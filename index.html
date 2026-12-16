@@ -300,6 +300,20 @@
       border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px;
     }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .channel-row { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+    .channel-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .channel-pill {
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 12px; font-size: 12.5px; font-weight: 600;
+      color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s, color .15s;
+    }
+    .channel-pill:hover { border-color: var(--accent); color: var(--text); }
+    .channel-pill.active {
+      background: color-mix(in srgb, var(--accent) 16%, var(--bg));
+      border-color: var(--accent); color: var(--text);
+    }
+    .channel-hint { font-size: 11.5px; color: var(--muted); }
 
     footer { padding: 32px 24px; text-align: center; font-size: 12.5px; color: var(--muted); }
 
@@ -595,12 +609,20 @@
           </div>
         </div>
         <form class="contact-form" id="contactForm">
+          <div class="channel-row">
+            <span>Deliver Message Via</span>
+            <div class="channel-pills" id="channelPills">
+              <button type="button" class="channel-pill active" data-channel="whatsapp">WhatsApp (Airtel)</button>
+              <button type="button" class="channel-pill" data-channel="email">Email</button>
+            </div>
+            <span class="channel-hint" id="channelHint">Opens WhatsApp chat to Airtel (+265 994 026 866)</span>
+          </div>
           <div class="form-row">
             <label class="field">Your Name *<input id="cfName" required placeholder="What&apos;s your name?"></label>
             <label class="field">Email / Phone *<input id="cfContact" required placeholder="How can I reach you?"></label>
           </div>
           <label class="field">Message *<textarea id="cfMsg" rows="4" required placeholder="Send me any inquiries or questions"></textarea></label>
-          <button type="submit" class="btn primary" style="align-self:flex-start">Send Message</button>
+          <button type="submit" class="btn primary" id="cfSubmitBtn" style="align-self:flex-start">Send via WhatsApp ↗</button>
         </form>
       </div>
     </section>
@@ -740,7 +762,7 @@
     const EXPERIENCE = [
       {
         role: 'Technical Support Executive (Sun King Campaign)',
-        org: 'iSON Xperiences, Lilongwe',
+        org: 'iSON Xperience, Lilongwe',
         period: 'December 2025 – Present',
         bullets: [
           'Diagnose and resolve hardware, software, and connectivity issues for customers',
@@ -788,7 +810,7 @@
     ];
 
     const REFEREES = [
-      { name: 'Mr. Sama Lubani', title: 'Senior Supervisor, iSON Xperiences', contact: '+265 993 700 929 | samalubani@isonxperiences.com' },
+      { name: 'Mr. Sama Lubani', title: 'Senior Supervisor, iSON Xperience', contact: '+265 993 700 929 | samaluban@isonexperience.com' },
       { name: 'Mr. Steven Mononga', title: 'Sales Supervisor, Airtel Malawi', contact: '+265 993 863 718' },
       { name: 'Mr. Chikontha', title: 'Head of ICT Department, Lilongwe Technical College', contact: '+265 999 308 959 | williamschikontha@gmail.com' }
     ];
@@ -1993,6 +2015,30 @@
       renderExpEditor();
     };
 
+    let deliveryChannel = 'whatsapp';
+    function updateChannelUI() {
+      const hint = document.getElementById('channelHint');
+      const btn = document.getElementById('cfSubmitBtn');
+      const airtel = (document.getElementById('contactPhoneText')?.textContent || '+265 994 026 866').trim();
+      const email = (document.getElementById('contactEmailText')?.textContent || 'josephkampenya212@gmail.com').trim();
+      document.querySelectorAll('#channelPills .channel-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.channel === deliveryChannel);
+      });
+      if (deliveryChannel === 'whatsapp') {
+        if (hint) hint.textContent = `Opens WhatsApp chat to Airtel (${airtel})`;
+        if (btn) btn.textContent = 'Send via WhatsApp ↗';
+      } else {
+        if (hint) hint.textContent = `Delivers via email to ${email}`;
+        if (btn) btn.textContent = 'Send via Email';
+      }
+    }
+    document.querySelectorAll('#channelPills .channel-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        deliveryChannel = pill.dataset.channel;
+        updateChannelUI();
+      });
+    });
+
     const contactForm = document.getElementById('contactForm');
     if (contactForm) {
       contactForm.addEventListener('submit', e => {
@@ -2000,13 +2046,18 @@
         const name = document.getElementById('cfName').value.trim();
         const from = document.getElementById('cfContact').value.trim();
         const msg = document.getElementById('cfMsg').value.trim();
-        const target = document.getElementById('contactEmailText').textContent.trim();
-        const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
-        const body = encodeURIComponent(`From: ${name} (${from})
-
-${msg}`);
-        window.location.href = `mailto:${target}?subject=${subject}&body=${body}`;
-        toast('Opening email client with your message');
+        if (deliveryChannel === 'whatsapp') {
+          const rawPhone = (document.getElementById('contactPhoneText')?.textContent || '+265 994 026 866').replace(/[^\d]/g, '');
+          const waText = encodeURIComponent(`Hello Joseph, I'm ${name} (${from}).\n\n${msg}`);
+          window.open(`https://wa.me/${rawPhone}?text=${waText}`, '_blank', 'noopener,noreferrer');
+          toast('Opening WhatsApp with your message');
+        } else {
+          const target = document.getElementById('contactEmailText').textContent.trim();
+          const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+          const body = encodeURIComponent(`From: ${name} (${from})\n\n${msg}`);
+          window.location.href = `mailto:${target}?subject=${subject}&body=${body}`;
+          toast('Opening email client with your message');
+        }
       });
     }
 
