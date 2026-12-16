@@ -373,7 +373,6 @@
       <div class="hero-cta">
         <a href="#experience" class="btn primary">View Experience</a>
         <a href="https://cypress212.github.io/KwachaCuban/" target="_blank" rel="noopener noreferrer" class="btn">Kwacha Cuban Project ↗</a>
-        <button class="btn" id="openExportHero">Export DOCX / PDF / PPTX</button>
       </div>
       <div class="hero-meta">
         <div><span>Location</span><b id="metaLocation">Area 36, Lilongwe Urban, Malawi</b></div>
@@ -402,38 +401,7 @@
           <div class="sec-head" style="margin-bottom:16px">
             <div><small>Career</small><h2>Professional Experience</h2></div>
           </div>
-          <div class="exp-list">
-            <article class="exp-card">
-              <div class="exp-top"><h3>Technical Support Executive (Sun King Campaign)</h3><span>Dec 2025 – Present</span></div>
-              <div class="exp-org">iSON Xperience · Lilongwe</div>
-              <ul>
-                <li>Diagnose and resolve hardware, software, and connectivity issues for customers.</li>
-                <li>Guide users through troubleshooting steps clearly and within required timelines.</li>
-                <li>Analyse system logs and fault reports to find root causes.</li>
-                <li>Maintain accurate records of all interactions and resolutions, including KYC verification.</li>
-                <li>Escalate unresolved issues to the right teams and follow up until closed.</li>
-              </ul>
-            </article>
-
-            <article class="exp-card">
-              <div class="exp-top"><h3>ICT Support &amp; Internet Services Assistant</h3><span>Mar 2026</span></div>
-              <div class="exp-org">Wuya Internet Services · 1 March 2026 – 30 March 2026</div>
-              <ul>
-                <li>Provided internet connectivity services and helped customers with device and network set-up.</li>
-                <li>Kept service records and reported issues to supervisors.</li>
-              </ul>
-            </article>
-
-            <article class="exp-card">
-              <div class="exp-top"><h3>Data &amp; Technical Promoter</h3><span>Jun – Dec 2025</span></div>
-              <div class="exp-org">Airtel Malawi</div>
-              <ul>
-                <li>Configured routers and supported Home Broadband installations for customers.</li>
-                <li>Gave technical help on device-specific hardware and software problems.</li>
-                <li>Documented recurring faults and reported them to technical teams.</li>
-              </ul>
-            </article>
-          </div>
+          <div class="exp-list" id="expList"></div>
         </div>
 
         <div>
@@ -568,6 +536,11 @@
       <label class="field">Primary Phone<input id="inPhone" value="+265 994 026 866"></label>
       <label class="field">Secondary Phone<input id="inPhone2" value="+265 899 713 900"></label>
       <label class="field">Email<input id="inEmail" value="josephkampenya212@gmail.com"></label>
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase">Professional Experience</span>
+        <button class="btn" id="addExpBtn" style="padding:4px 9px;font-size:11px">＋ Add Role</button>
+      </div>
+      <div id="expEditorList" style="display:flex;flex-direction:column;gap:10px"></div>
       <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
         <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase">Referees</span>
         <button class="btn" id="addRefBtn" style="padding:4px 9px;font-size:11px">＋ Add Referee</button>
@@ -783,7 +756,69 @@
       renderRefEditor();
     };
 
+
+    function renderExperience() {
+      const list = document.getElementById('expList');
+      if (!list) return;
+      list.innerHTML = '';
+      EXPERIENCE.forEach(e => {
+        const card = document.createElement('article');
+        card.className = 'exp-card';
+        card.innerHTML = `
+          <div class="exp-top"><h3>${escHtml(e.role)}</h3><span>${escHtml(e.period)}</span></div>
+          <div class="exp-org">${escHtml(e.org)}</div>
+          <ul>${e.bullets.map(b => `<li>${escHtml(b)}</li>`).join('')}</ul>`;
+        list.appendChild(card);
+      });
+    }
+
+    function renderExpEditor() {
+      const list = document.getElementById('expEditorList');
+      if (!list) return;
+      list.innerHTML = '';
+      EXPERIENCE.forEach((e, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700;color:var(--accent)">Role ${idx + 1}</span>
+            <button class="btn" data-del-exp="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
+          </div>
+          <label class="field">Role Title<input data-ek="role" data-ei="${idx}" value="${escHtml(e.role)}"></label>
+          <label class="field">Organization / Location<input data-ek="org" data-ei="${idx}" value="${escHtml(e.org)}"></label>
+          <label class="field">Dates / Period<input data-ek="period" data-ei="${idx}" value="${escHtml(e.period)}"></label>
+          <label class="field">Highlights (one per line)<textarea data-ek="bullets" data-ei="${idx}" rows="3">${escHtml(e.bullets.join('\n'))}</textarea></label>
+        `;
+        box.querySelectorAll('input, textarea').forEach(inp => {
+          inp.addEventListener('input', ev => {
+            const i = +ev.target.dataset.ei;
+            const k = ev.target.dataset.ek;
+            if (k === 'bullets') {
+              EXPERIENCE[i].bullets = ev.target.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+            } else {
+              EXPERIENCE[i][k] = ev.target.value;
+            }
+            renderExperience();
+          });
+        });
+        box.querySelector('[data-del-exp]').onclick = () => {
+          EXPERIENCE.splice(idx, 1);
+          renderExperience();
+          renderExpEditor();
+        };
+        list.appendChild(box);
+      });
+    }
+
+    document.getElementById('addExpBtn').onclick = () => {
+      EXPERIENCE.unshift({ role: 'New Role', org: 'Organization', period: 'Dates', bullets: ['Key responsibility or achievement'] });
+      renderExperience();
+      renderExpEditor();
+    };
+
     renderGrid();
+    renderExperience();
+    renderExpEditor();
     renderReferees();
     renderRefEditor();
       };
@@ -918,7 +953,6 @@
     // Export Modal Logic
     const exportBackdrop = document.getElementById('exportBackdrop');
     document.getElementById('openExportBtn').onclick = () => exportBackdrop.classList.add('open');
-    document.getElementById('openExportHero').onclick = () => exportBackdrop.classList.add('open');
     document.getElementById('closeExport').onclick = () => exportBackdrop.classList.remove('open');
     exportBackdrop.onclick = e => { if (e.target === exportBackdrop) exportBackdrop.classList.remove('open'); };
 
@@ -1622,7 +1656,69 @@
       renderRefEditor();
     };
 
+
+    function renderExperience() {
+      const list = document.getElementById('expList');
+      if (!list) return;
+      list.innerHTML = '';
+      EXPERIENCE.forEach(e => {
+        const card = document.createElement('article');
+        card.className = 'exp-card';
+        card.innerHTML = `
+          <div class="exp-top"><h3>${escHtml(e.role)}</h3><span>${escHtml(e.period)}</span></div>
+          <div class="exp-org">${escHtml(e.org)}</div>
+          <ul>${e.bullets.map(b => `<li>${escHtml(b)}</li>`).join('')}</ul>`;
+        list.appendChild(card);
+      });
+    }
+
+    function renderExpEditor() {
+      const list = document.getElementById('expEditorList');
+      if (!list) return;
+      list.innerHTML = '';
+      EXPERIENCE.forEach((e, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700;color:var(--accent)">Role ${idx + 1}</span>
+            <button class="btn" data-del-exp="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
+          </div>
+          <label class="field">Role Title<input data-ek="role" data-ei="${idx}" value="${escHtml(e.role)}"></label>
+          <label class="field">Organization / Location<input data-ek="org" data-ei="${idx}" value="${escHtml(e.org)}"></label>
+          <label class="field">Dates / Period<input data-ek="period" data-ei="${idx}" value="${escHtml(e.period)}"></label>
+          <label class="field">Highlights (one per line)<textarea data-ek="bullets" data-ei="${idx}" rows="3">${escHtml(e.bullets.join('\n'))}</textarea></label>
+        `;
+        box.querySelectorAll('input, textarea').forEach(inp => {
+          inp.addEventListener('input', ev => {
+            const i = +ev.target.dataset.ei;
+            const k = ev.target.dataset.ek;
+            if (k === 'bullets') {
+              EXPERIENCE[i].bullets = ev.target.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+            } else {
+              EXPERIENCE[i][k] = ev.target.value;
+            }
+            renderExperience();
+          });
+        });
+        box.querySelector('[data-del-exp]').onclick = () => {
+          EXPERIENCE.splice(idx, 1);
+          renderExperience();
+          renderExpEditor();
+        };
+        list.appendChild(box);
+      });
+    }
+
+    document.getElementById('addExpBtn').onclick = () => {
+      EXPERIENCE.unshift({ role: 'New Role', org: 'Organization', period: 'Dates', bullets: ['Key responsibility or achievement'] });
+      renderExperience();
+      renderExpEditor();
+    };
+
     renderGrid();
+    renderExperience();
+    renderExpEditor();
     renderReferees();
     renderRefEditor();
   </script>
