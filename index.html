@@ -317,22 +317,45 @@
 
     footer { padding: 32px 24px; text-align: center; font-size: 12.5px; color: var(--muted); }
 
-    /* Modal & Drawer */
+    /* Modal & Drawer (3D Spring Pop-Outs) */
     .backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.58);
-      backdrop-filter: blur(5px); z-index: 50;
-      display: none; align-items: center; justify-content: center; padding: 20px;
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--accent) 16%, rgba(0,0,0,0.72)), rgba(0,0,0,0.72));
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
+      z-index: 50;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; pointer-events: none;
+      transition: opacity .28s ease;
     }
-    .backdrop.open { display: flex; }
+    .backdrop.open { opacity: 1; pointer-events: auto; }
     .modal {
-      width: 100%; max-width: 580px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 14px; padding: 24px;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      width: 100%; max-width: 580px;
+      background: linear-gradient(165deg, color-mix(in srgb, var(--surface) 92%, var(--accent) 8%), var(--surface) 42%);
+      border: 1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+      border-radius: 18px; padding: 26px;
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.62),
+        0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent),
+        0 0 44px color-mix(in srgb, var(--accent) 18%, transparent);
       max-height: 90vh; overflow-y: auto;
+      position: relative;
+      transform: perspective(1100px) scale(0.72) rotateX(14deg) translateY(38px);
+      opacity: 0;
+      transition: transform .52s cubic-bezier(.22, 1.4, .36, 1), opacity .28s ease;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .modal-head h3 { margin: 0; font-size: 19px; }
-    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .modal::before {
+      content: ""; position: absolute; top: 0; left: 20px; right: 20px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      border-radius: 999px;
+    }
+    .backdrop.open .modal {
+      transform: perspective(1100px) scale(1) rotateX(0deg) translateY(0);
+      opacity: 1;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -.015em; }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
 
     /* Export Checklist & Format Buttons */
     .export-grid {
@@ -341,7 +364,14 @@
     .chk-card {
       display: flex; align-items: center; gap: 9px;
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 11px; font-size: 13px; cursor: pointer;
+      border-radius: 10px; padding: 10px 12px; font-size: 13px; cursor: pointer;
+      transition: border-color .2s, transform .2s, background .2s, box-shadow .2s;
+    }
+    .chk-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .chk-card:has(input:checked) {
+      border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+      background: color-mix(in srgb, var(--accent) 10%, var(--surface-2));
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 12%, transparent);
     }
     .chk-card input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
     .export-actions-head {
@@ -352,41 +382,58 @@
       background: transparent; border: none; color: var(--accent); cursor: pointer; font-size: 11px; font-weight: 700;
     }
     .format-row {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px;
     }
     .fmt-btn {
       background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px 8px; text-align: center; cursor: pointer;
-      transition: border-color .15s, background .15s;
+      border-radius: 10px; padding: 12px 10px; text-align: center; cursor: pointer;
+      transition: transform .22s cubic-bezier(.22, 1.4, .36, 1), border-color .2s, box-shadow .22s, filter .2s;
     }
-    .fmt-btn:hover { border-color: var(--accent); }
+    .fmt-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 12px 24px color-mix(in srgb, var(--accent) 28%, transparent);
+    }
     .fmt-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
     .fmt-btn b { display: block; font-size: 13px; }
-    .fmt-btn small { font-size: 10px; opacity: 0.8; }
+    .fmt-btn small { font-size: 10px; opacity: 0.85; }
 
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      backdrop-filter: blur(4px); z-index: 60; display: none; justify-content: flex-end;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(8px); z-index: 60;
+      display: flex; justify-content: flex-end;
+      opacity: 0; pointer-events: none; transition: opacity .25s ease;
     }
-    .drawer-backdrop.open { display: flex; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .drawer {
-      width: 100%; max-width: 360px; height: 100%;
-      background: var(--surface); border-left: 1px solid var(--border);
-      padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      width: 100%; max-width: 380px; height: 100%;
+      background: var(--surface);
+      border-left: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      box-shadow: -20px 0 60px rgba(0,0,0,0.5);
+      padding: 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+      transform: translateX(100%);
+      transition: transform .42s cubic-bezier(.22, 1.22, .36, 1);
     }
+    .drawer-backdrop.open .drawer { transform: translateX(0); }
     .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
     .field input, .field textarea {
       background: var(--bg); border: 1px solid var(--border);
-      border-radius: 6px; padding: 8px 10px; color: var(--text);
+      border-radius: 8px; padding: 9px 11px; color: var(--text);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
     }
 
     .toast {
-      position: fixed; bottom: 20px; right: 20px; z-index: 80;
+      position: fixed; bottom: 22px; right: 22px; z-index: 80;
       background: var(--surface); border: 1px solid var(--accent);
-      padding: 8px 14px; border-radius: 8px; font-size: 12px;
-      opacity: 0; transform: translateY(8px); pointer-events: none; transition: .18s;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4), 0 0 20px color-mix(in srgb, var(--accent) 25%, transparent);
+      padding: 10px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 600;
+      opacity: 0; transform: translateY(18px) scale(0.92); pointer-events: none;
+      transition: opacity .25s ease, transform .38s cubic-bezier(.22, 1.4, .36, 1);
     }
-    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.show { opacity: 1; transform: translateY(0) scale(1); }
 
     /* Kinetic Scroll Progress & Timeline Spine */
     .scroll-progress {
@@ -737,9 +784,9 @@
         shape: 'M25 110 C75 30, 145 30, 175 80 S265 130, 315 50'
       },
       {
-        id: 'c1', cat: 'support', year: 'iSON Xperience', title: 'Technical Support & Log Diagnostics',
+        id: 'c1', cat: 'support', year: 'iSon Xperiences', title: 'Technical Support & Log Diagnostics',
         summary: 'Diagnosing hardware, software, and connectivity faults and guiding users step by step.',
-        detail: 'On the Sun King campaign at iSON Xperience, I diagnose customer hardware, software, and connectivity issues, analyse system logs and fault reports to find root causes, maintain accurate KYC and interaction records, and follow escalated cases through to closure.',
+        detail: 'On the Sun King campaign at iSon Xperiences, I diagnose customer hardware, software, and connectivity issues, analyse system logs and fault reports to find root causes, maintain accurate KYC and interaction records, and follow escalated cases through to closure.',
         tags: ['Root-Cause Logs', 'KYC Records', 'Escalation'],
         shape: 'M20 100 Q90 35 160 85 T300 60'
       },
@@ -762,7 +809,7 @@
     const EXPERIENCE = [
       {
         role: 'Technical Support Executive (Sun King Campaign)',
-        org: 'iSON Xperience, Lilongwe',
+        org: 'iSon Xperiences, Lilongwe',
         period: 'December 2025 – Present',
         bullets: [
           'Diagnose and resolve hardware, software, and connectivity issues for customers',
@@ -810,7 +857,7 @@
     ];
 
     const REFEREES = [
-      { name: 'Mr. Sama Lubani', title: 'Senior Supervisor, iSON Xperience', contact: '+265 993 700 929 | samaluban@isonexperience.com' },
+      { name: 'Mr. Sama Lubani', title: 'Senior Supervisor, iSon Xperiences', contact: '+265 993 700 929 | samalubani@isonxperiences.com' },
       { name: 'Mr. Steven Mononga', title: 'Sales Supervisor, Airtel Malawi', contact: '+265 993 863 718' },
       { name: 'Mr. Chikontha', title: 'Head of ICT Department, Lilongwe Technical College', contact: '+265 999 308 959 | williamschikontha@gmail.com' }
     ];
@@ -2025,7 +2072,7 @@
         p.classList.toggle('active', p.dataset.channel === deliveryChannel);
       });
       if (deliveryChannel === 'whatsapp') {
-        if (hint) hint.textContent = `Opens WhatsApp chat to Airtel (${airtel})`;
+        if (hint) hint.textContent = `Opens WhatsApp chat to (${airtel})`;
         if (btn) btn.textContent = 'Send via WhatsApp ↗';
       } else {
         if (hint) hint.textContent = `Delivers via email to ${email}`;
