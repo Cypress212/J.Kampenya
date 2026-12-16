@@ -1,19 +1,23 @@
-# Studio One — Vocal & Multitrack DAW
+# Joseph Kampenya — ICT Support & Operations Portfolio
 
-A single-window vocal production and multitrack DAW powered by the Web Audio API.
+Personal portfolio website and selective CV exporter for **Joseph Kampenya** (ICT Support & Operations Specialist, Lilongwe, Malawi).
 
-## Run in Browser
-Open `index.html` directly in Chrome, Edge, or any modern Chromium browser.
+## Highlights
+- **Featured Web Project:** [Kwacha Cuban](https://cypress212.github.io/KwachaCuban/) — Offline-first Malawian Kwacha (MK) budget and expense tracker
+- **Experience & Capabilities:** Technical Support Executive (iSON Xperience / Sun King), ICT Support & Internet Services Assistant (Wuya Internet Services), and Data & Technical Promoter (Airtel Malawi)
+- **Selective CV / Doc Exporter:** Choose which sections to include and download directly as `.docx`, `.pdf`, `.md`, `.html`, `.txt`, or `.json`
+- **4 Matte Themes:** Obsidian, Warm Editorial, Nordic Slate, and Deep Olive
 
-## Run as Desktop App (Electron)
-```bash
-npm install
-npm start
-```
+## Deploy on GitHub Pages
+1. Replace the files in your repository with the contents of this archive (`index.html`, `README.md`, `LICENSE`, `.gitignore`, and `docs/`).
+2. Commit and push to `main`:
+   ```bash
+   git add .
+   git commit -m "Replace app with Joseph Kampenya portfolio"
+   git push -u origin main
+   ```
+3. In **Settings → Pages**, set the source to `Deploy from a branch` (`main` / `/ (root)`).
 
-## Build Desktop Installer
-```bash
-npm run dist:win   # Windows NSIS installer
-npm run dist:mac   # macOS DMG
-npm run dist:linux # Linux AppImage
-```
+## Included Documents
+- `docs/Joseph_Kampenya_Portfolio.pdf`
+- `docs/Joseph_Kampenya_Portfolio.docx`

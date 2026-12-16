@@ -3,1419 +3,1171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Studio One — Vocal &amp; Multitrack DAW</title>
+  <title>Joseph Kampenya — ICT Support &amp; Operations Specialist</title>
   <style>
     :root {
-      --bg: #181b20;
-      --bg-deep: #111317;
-      --panel: #20242b;
-      --panel-2: #272c35;
-      --panel-3: #2f3540;
-      --border: #343b47;
-      --text: #e6ebf2;
-      --muted: #939ead;
-      --blue: #2d8cf0;
-      --teal: #1fb8a6;
-      --green: #38c172;
-      --orange: #e69138;
-      --red: #e05260;
-      --purple: #8e6ce6;
-      --grid: rgba(255,255,255,0.05);
-      --grid-major: rgba(255,255,255,0.12);
+      --bg: #111317;
+      --surface: #181b21;
+      --surface-2: #1f232b;
+      --border: #2b313c;
+      --text: #eef1f6;
+      --muted: #939cad;
+      --accent: #38e2b8;
+      --accent-ink: #071410;
     }
+    [data-theme="editorial"] {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-2: #edeae2;
+      --border: #dcd6c9;
+      --text: #181715;
+      --muted: #656056;
+      --accent: #c85a32;
+      --accent-ink: #ffffff;
+    }
+    [data-theme="slate"] {
+      --bg: #121820;
+      --surface: #19222d;
+      --surface-2: #202b39;
+      --border: #2d3b4d;
+      --text: #eaf0f7;
+      --muted: #8ea0b5;
+      --accent: #63b3ed;
+      --accent-ink: #07131e;
+    }
+    [data-theme="olive"] {
+      --bg: #131612;
+      --surface: #1b1f19;
+      --surface-2: #232820;
+      --border: #333a2f;
+      --text: #eff2ec;
+      --muted: #969e90;
+      --accent: #a3c962;
+      --accent-ink: #101608;
+    }
+
     * { box-sizing: border-box; }
-    html, body {
-      height: 100%; margin: 0;
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
-      background: var(--bg-deep); color: var(--text); font-size: 12px;
-      overflow: hidden; user-select: none;
+      line-height: 1.6;
+      transition: background .2s, color .2s;
     }
-    button, input, select { font: inherit; color: inherit; }
-    button {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 4px; padding: 4px 8px; cursor: pointer;
-      transition: background .1s, border-color .1s;
-    }
-    button:hover { border-color: var(--blue); }
-    button.active, button.on { background: var(--blue); color: #fff; border-color: transparent; }
-    button.primary { background: var(--blue); color: #fff; border-color: transparent; font-weight: 600; }
-    button.primary:hover { filter: brightness(1.08); }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
 
-    .s1-shell {
-      display: grid;
-      grid-template-rows: 36px 36px 1fr 195px 46px;
-      height: 100vh;
+    /* Header */
+    .nav {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
-    .s1-shell.hide-mix {
-      grid-template-rows: 36px 36px 1fr 0px 46px;
-    }
-    .s1-shell.hide-mix .mix-console { display: none; }
+    .brand { font-weight: 800; font-size: 15px; letter-spacing: .02em; display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Top Header */
-    .s1-topbar {
-      display: flex; align-items: center; gap: 10px; padding: 0 10px;
-      background: var(--panel); border-bottom: 1px solid var(--border);
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 13px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: border-color .15s, transform .1s;
     }
-    .s1-logo { display: flex; align-items: center; gap: 7px; font-weight: 700; letter-spacing: .03em; }
-    .s1-badge {
-      width: 22px; height: 22px; border-radius: 5px;
-      background: linear-gradient(135deg, #2d8cf0, #1fb8a6);
-      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 11px;
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .btn.primary:hover { filter: brightness(1.07); }
+    .theme-select {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .s1-tabs { display: flex; gap: 3px; margin-left: 8px; }
-    .s1-tabs button { padding: 3px 10px; font-size: 11px; background: var(--bg-deep); }
-    .s1-song-name { color: var(--muted); font-size: 11px; margin-left: 8px; }
-    .s1-top-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+    .theme-select option { background: var(--surface); color: var(--text); }
 
-    /* Arrange Toolbar */
-    .s1-toolbar {
-      display: flex; align-items: center; gap: 8px; padding: 0 10px;
-      background: var(--panel-2); border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-    }
-    .tool-group { display: flex; gap: 3px; }
-    .tool-btn { width: 28px; height: 26px; padding: 0; display: grid; place-items: center; font-size: 13px; }
-    .sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
-    .snap-select { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 4px; padding: 3px 6px; font-size: 11px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-    /* Main 3-Pane Workspace */
-    .s1-main {
-      display: grid;
-      grid-template-columns: 238px 1fr 248px;
-      min-height: 0;
+    /* Hero */
+    .hero {
+      padding: 72px 0 60px;
+      border-bottom: 1px solid var(--border);
     }
-    .s1-main.hide-inspector { grid-template-columns: 0px 1fr 248px; }
-    .s1-main.hide-inspector .inspector { display: none; }
-    .s1-main.hide-browser { grid-template-columns: 238px 1fr 0px; }
-    .s1-main.hide-browser .browser { display: none; }
-    .s1-main.hide-inspector.hide-browser { grid-template-columns: 0px 1fr 0px; }
+    .role-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 13px; font-size: 12px; color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .role-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.09; letter-spacing: -.02em;
+      margin: 0 0 18px; max-width: 820px;
+    }
+    .hero p {
+      font-size: 16px; color: var(--muted); max-width: 690px; margin: 0 0 28px;
+    }
+    .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .hero-meta {
+      margin-top: 34px; display: flex; gap: 32px; flex-wrap: wrap;
+      font-size: 13px; color: var(--muted);
+    }
+    .hero-meta b { color: var(--text); display: block; font-size: 14px; }
 
-    /* Left Inspector */
-    .inspector {
-      background: var(--panel); border-right: 1px solid var(--border);
-      padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+    /* Sections */
+    section { padding: 60px 0; border-bottom: 1px solid var(--border); }
+    .sec-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; margin-bottom: 26px; flex-wrap: wrap;
     }
-    .pane-title {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--muted);
+    .sec-head small {
+      display: block; font-size: 11px; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 4px;
     }
+    .sec-head h2 { margin: 0; font-size: 25px; letter-spacing: -.01em; }
+
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 13px; font-size: 12px; color: var(--muted); cursor: pointer;
+    }
+    .filter-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 700; }
+
+    /* Grid */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
     .card {
-      background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 5px; padding: 7px 8px; display: flex; flex-direction: column; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; cursor: pointer;
+      transition: transform .15s, border-color .15s;
+      display: flex; flex-direction: column;
     }
-    .kv { display: flex; justify-content: space-between; align-items: center; font-size: 11px; }
-    .kv span { color: var(--muted); }
-    input[type="range"] { width: 100%; accent-color: var(--blue); cursor: pointer; }
-    .insert-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: var(--bg-deep); border: 1px solid var(--border); border-radius: 4px; padding: 4px 6px;
+    .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+    .thumb {
+      height: 155px; background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      display: grid; place-items: center; position: relative; overflow: hidden;
     }
-    .insert-row label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 11px; flex: 1; }
-    .insert-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-    .insert-dot.on { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
-
-    /* Center Arrange View */
-    .arrange { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg-deep); }
-    .timeline-scroll { position: relative; flex: 1; overflow: auto; }
-    .timeline-inner { position: relative; min-width: 100%; }
-
-    .ruler-row {
-      position: sticky; top: 0; z-index: 20; display: flex; height: 32px;
-      background: var(--panel-2); border-bottom: 1px solid var(--border);
+    .thumb-tag {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 10px; font-size: 11px; color: var(--muted);
     }
-    .ruler-corner {
-      width: 190px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 8px;
-      position: sticky; left: 0; z-index: 25; font-size: 10px; font-weight: 700; color: var(--muted);
-    }
-    .ruler { position: relative; flex: 1; height: 32px; cursor: pointer; overflow: hidden; }
-    .loop-brace {
-      position: absolute; top: 0; height: 7px;
-      background: rgba(45,140,240,0.45); border-bottom: 2px solid var(--blue);
-      pointer-events: none;
-    }
-    .ruler-bar {
-      position: absolute; top: 7px; bottom: 0; border-left: 1px solid var(--grid-major);
-      padding-left: 4px; font-size: 10px; color: var(--muted); line-height: 24px;
-      font-family: ui-monospace, monospace; pointer-events: none;
-    }
-    .ruler-beat {
-      position: absolute; bottom: 0; height: 6px; border-left: 1px solid var(--grid); pointer-events: none;
-    }
-
-    .tracks-wrap { position: relative; }
-    .track-row { display: flex; height: 78px; border-bottom: 1px solid var(--border); }
-    .track-head {
-      width: 190px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--border);
-      padding: 6px 8px 6px 12px; display: flex; flex-direction: column; justify-content: space-between;
-      position: sticky; left: 0; z-index: 15; cursor: pointer;
-    }
-    .track-head::before {
-      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-      background: var(--trk-color, var(--blue));
-    }
-    .track-head.selected { background: var(--panel-2); }
-    .trk-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
-    .trk-name { font-weight: 600; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .trk-btns { display: flex; gap: 3px; }
-    .trk-btns button { padding: 2px 5px; font-size: 10px; font-weight: 700; min-width: 21px; }
-    .trk-btns button.on[data-act="mute"] { background: var(--orange); color: #111; border-color: transparent; }
-    .trk-btns button.on[data-act="solo"] { background: var(--blue); color: #fff; border-color: transparent; }
-    .trk-btns button.on[data-act="arm"] { background: var(--red); color: #fff; border-color: transparent; }
-
-    .clip-lane {
-      position: relative; flex: 1;
-      background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px);
-    }
-    .clip-lane.drag-over { background-color: rgba(31,184,166,0.1); }
-
-    /* Studio One Audio Event */
-    .s1-event {
-      position: absolute; top: 4px; bottom: 4px; border-radius: 4px;
-      background: rgba(45,140,240,0.18); border: 1px solid var(--evt-color, var(--blue));
-      overflow: hidden; cursor: grab;
-    }
-    .s1-event:active { cursor: grabbing; }
-    .s1-event.selected { box-shadow: 0 0 0 2px #fff; z-index: 5; }
-    .s1-event.muted-evt { opacity: 0.38; filter: grayscale(0.6); }
-    .evt-head {
-      position: absolute; top: 0; left: 0; right: 0; height: 16px;
-      background: var(--evt-color, var(--blue)); color: #091119;
-      font-size: 10px; font-weight: 700; padding: 0 12px;
+    .card-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .card-top h3 { margin: 0; font-size: 17px; }
+    .card-top span { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+    .card-body p { margin: 0; font-size: 13px; color: var(--muted); }
+    .card-footer {
       display: flex; align-items: center; justify-content: space-between;
-      pointer-events: none; z-index: 2;
+      gap: 8px; margin-top: auto; padding-top: 10px; flex-wrap: wrap;
     }
-    .evt-head span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .s1-event canvas {
-      position: absolute; left: 0; top: 16px; width: 100%; height: calc(100% - 16px);
-      display: block; pointer-events: none;
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 5px; padding: 3px 8px; font-size: 11px; color: var(--muted);
     }
-    .edge-handle { position: absolute; top: 16px; bottom: 0; width: 7px; z-index: 6; cursor: ew-resize; }
-    .edge-handle.l { left: 0; }
-    .edge-handle.r { right: 0; }
-    .s1-event:hover .edge-handle.l, .s1-event.selected .edge-handle.l { background: linear-gradient(90deg, rgba(255,255,255,0.22), transparent); }
-    .s1-event:hover .edge-handle.r, .s1-event.selected .edge-handle.r { background: linear-gradient(270deg, rgba(255,255,255,0.22), transparent); }
+    .live-link {
+      font-size: 12px; font-weight: 700; color: var(--accent);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .live-link:hover { text-decoration: underline; }
 
-    .fade-flag {
-      position: absolute; top: 16px; width: 10px; height: 10px;
-      background: #fff; border: 1px solid #000; border-radius: 2px;
-      z-index: 8; cursor: ew-resize; opacity: 0;
+    /* Experience & Skills */
+    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; }
+    .exp-list { display: flex; flex-direction: column; gap: 14px; }
+    .exp-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px 18px;
     }
-    .s1-event:hover .fade-flag, .s1-event.selected .fade-flag { opacity: 0.92; }
+    .exp-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .exp-top h3 { margin: 0; font-size: 15px; }
+    .exp-top span { font-size: 12px; color: var(--accent); font-family: ui-monospace, monospace; }
+    .exp-org { font-size: 13px; color: var(--muted); margin: 2px 0 10px; }
+    .exp-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    .exp-card li + li { margin-top: 4px; }
 
-    .gain-knob-handle {
-      position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
-      width: 14px; height: 7px; border-radius: 3px; background: rgba(255,255,255,0.85);
-      border: 1px solid #000; cursor: ns-resize; z-index: 8; opacity: 0;
+    .skills-wrap { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .skill-pill {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 7px; padding: 6px 12px; font-size: 12px; font-weight: 600;
     }
-    .s1-event:hover .gain-knob-handle, .s1-event.selected .gain-knob-handle { opacity: 0.9; }
+    .edu-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px 18px; margin-bottom: 12px;
+    }
+    .edu-box b { display: block; font-size: 14px; margin-bottom: 3px; }
+    .edu-box small { color: var(--muted); font-size: 12px; display: block; }
 
-    .slice-line {
-      position: absolute; top: 0; bottom: 0; width: 2px; background: var(--red);
-      pointer-events: none; z-index: 30; display: none;
+    /* Referees */
+    .ref-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .ref-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 16px;
     }
-    .range-box {
-      position: absolute; top: 32px; bottom: 0;
-      background: rgba(45,140,240,0.18); border-left: 1px solid var(--blue); border-right: 1px solid var(--blue);
-      pointer-events: none; z-index: 18; display: none;
-    }
-    .playhead {
-      position: absolute; top: 0; bottom: 0; width: 2px; background: #fff;
-      z-index: 22; pointer-events: none; left: 190px;
-    }
-    .playhead::before {
-      content: ""; position: absolute; top: 0; left: -5px;
-      border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 8px solid #fff;
-    }
+    .ref-card b { display: block; font-size: 14px; }
+    .ref-card small { color: var(--muted); font-size: 12px; display: block; margin: 2px 0 8px; }
+    .ref-contact { font-family: ui-monospace, monospace; font-size: 11px; color: var(--accent); line-height: 1.5; word-break: break-word; }
 
-    /* Right Studio One Browser */
-    .browser {
-      background: var(--panel); border-left: 1px solid var(--border);
-      display: flex; flex-direction: column; min-height: 0;
+    /* Contact */
+    .contact-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 30px;
+      display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
     }
-    .browser-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
-    .browser-tabs button { border: none; border-radius: 0; padding: 7px 4px; font-size: 11px; background: var(--panel); color: var(--muted); }
-    .browser-tabs button.active { background: var(--panel-2); color: var(--text); border-bottom: 2px solid var(--blue); font-weight: 600; }
-    .browser-body { padding: 8px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .browser-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: var(--panel-2); border: 1px solid var(--border); border-radius: 4px; padding: 6px 8px;
-    }
-    .browser-item b { display: block; font-size: 11px; }
-    .browser-item small { color: var(--muted); font-size: 10px; }
+    .contact-box h2 { margin: 0 0 6px; font-size: 24px; }
+    .contact-box p { margin: 0; color: var(--muted); font-size: 14px; }
+    .contact-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 
-    /* Bottom MixConsole */
-    .mix-console {
-      background: var(--panel); border-top: 1px solid var(--border);
-      display: flex; flex-direction: column; min-height: 0;
-    }
-    .mix-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 4px 10px; background: var(--panel-2); border-bottom: 1px solid var(--border);
-      font-size: 11px;
-    }
-    .mix-strips { display: flex; gap: 6px; padding: 6px 10px; overflow-x: auto; flex: 1; min-height: 0; }
-    .strip {
-      min-width: 112px; background: var(--panel-2); border: 1px solid var(--border);
-      border-radius: 5px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between;
-      border-top: 3px solid var(--strip-color, var(--blue));
-    }
-    .strip.master { min-width: 124px; margin-left: auto; border-top-color: var(--teal); background: #1e2530; }
-    .strip-title { font-weight: 700; font-size: 11px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .strip-mid { display: flex; align-items: center; justify-content: center; gap: 8px; height: 76px; }
-    .v-meter { width: 9px; height: 72px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 3px; display: flex; align-items: flex-end; overflow: hidden; }
-    .v-meter i { display: block; width: 100%; height: 0%; background: linear-gradient(0deg, var(--green), var(--orange), var(--red)); transition: height .05s linear; }
-    .strip-fader { width: 76px; }
-    .strip-foot { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--muted); font-family: ui-monospace, monospace; }
+    footer { padding: 28px 24px; text-align: center; font-size: 12px; color: var(--muted); }
 
-    /* Bottom Transport Bar (Signature Studio One) */
-    .s1-transport {
-      display: flex; align-items: center; gap: 10px; padding: 0 12px;
-      background: var(--bg-deep); border-top: 1px solid var(--border);
+    /* Modal & Drawer */
+    .backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.58);
+      backdrop-filter: blur(5px); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 20px;
     }
-    .t-btns { display: flex; align-items: center; gap: 4px; }
-    .t-btns button { width: 32px; height: 30px; padding: 0; display: grid; place-items: center; font-size: 13px; }
-    .t-btns .play.playing { background: var(--green); color: #05160c; border-color: transparent; }
-    .t-btns .rec { color: var(--red); }
-    .t-btns .rec.recording { background: var(--red); color: #fff; border-color: transparent; animation: pulse 1s infinite; }
-    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.55} }
+    .backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 580px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; padding: 24px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 19px; }
+    .modal-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
 
-    .lcd-group { display: flex; align-items: center; gap: 8px; background: #0c0e12; border: 1px solid var(--border); border-radius: 5px; padding: 4px 10px; }
-    .lcd-val { font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 700; color: #56b6ff; }
-    .lcd-sub { font-size: 9px; color: var(--muted); letter-spacing: .06em; }
-    .bpm-box { display: flex; flex-direction: column; align-items: center; }
-    .bpm-box input { width: 48px; background: transparent; border: none; text-align: center; font-weight: 700; color: var(--text); outline: none; }
+    /* Export Checklist & Format Buttons */
+    .export-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 14px 0 18px;
+    }
+    .chk-card {
+      display: flex; align-items: center; gap: 9px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-size: 13px; cursor: pointer;
+    }
+    .chk-card input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+    .export-actions-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700;
+    }
+    .export-actions-head button {
+      background: transparent; border: none; color: var(--accent); cursor: pointer; font-size: 11px; font-weight: 700;
+    }
+    .format-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .fmt-btn {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 8px; text-align: center; cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .fmt-btn:hover { border-color: var(--accent); }
+    .fmt-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .fmt-btn b { display: block; font-size: 13px; }
+    .fmt-btn small { font-size: 10px; opacity: 0.8; }
+
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px); z-index: 60; display: none; justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: 100%; max-width: 360px; height: 100%;
+      background: var(--surface); border-left: 1px solid var(--border);
+      padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+    .field input, .field textarea {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; padding: 8px 10px; color: var(--text);
+    }
 
     .toast {
-      position: fixed; bottom: 56px; right: 16px; background: var(--panel-2);
-      border: 1px solid var(--blue); color: var(--text); padding: 7px 12px;
-      border-radius: 5px; font-size: 12px; opacity: 0; transform: translateY(8px);
-      pointer-events: none; transition: .16s; z-index: 100;
+      position: fixed; bottom: 20px; right: 20px; z-index: 80;
+      background: var(--surface); border: 1px solid var(--accent);
+      padding: 8px 14px; border-radius: 8px; font-size: 12px;
+      opacity: 0; transform: translateY(8px); pointer-events: none; transition: .18s;
     }
     .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 820px) {
+      .grid, .two-col, .ref-grid, .export-grid, .format-row { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
   </style>
 </head>
-<body>
-<div class="s1-shell" id="shell">
-  <!-- Top Header -->
-  <header class="s1-topbar">
-    <div class="s1-logo"><div class="s1-badge">S1</div><span>Studio One</span></div>
-    <div class="s1-tabs">
-      <button class="active" id="tabSong">Song</button>
-      <button id="toggleInspector" class="active" title="Toggle Inspector (F4)">Inspector</button>
-      <button id="toggleMix" class="active" title="Toggle MixConsole (F3)">Mix</button>
-      <button id="toggleBrowser" class="active" title="Toggle Browser (F5)">Browser</button>
-    </div>
-    <span class="s1-song-name" id="songTitle">Vocal Production.song · 48 kHz</span>
-    <div class="s1-top-right">
-      <button id="loadDemoBtn" class="primary">＋ Load Demo Song</button>
-      <button id="importBtn">＋ Import Audio</button>
-      <input id="fileInput" type="file" accept="audio/*" multiple hidden>
-      <button id="saveJsonBtn">Save Song</button>
-      <button id="bounceBtn" class="primary">Export Mixdown (WAV)</button>
+<body data-theme="obsidian">
+  <header class="nav">
+    <a href="#" class="brand"><span class="brand-dot"></span><span id="navName">Joseph Kampenya</span></a>
+    <nav class="nav-links">
+      <a href="#work">Projects</a>
+      <a href="#experience">Experience</a>
+      <a href="#referees">Referees</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <select class="theme-select" id="themeSelect" aria-label="Theme">
+        <option value="obsidian">Obsidian</option>
+        <option value="editorial">Warm Editorial</option>
+        <option value="slate">Nordic Slate</option>
+        <option value="olive">Deep Olive</option>
+      </select>
+      <button class="btn" id="editBtn">Edit Info</button>
+      <button class="btn primary" id="openExportBtn">Export Doc / CV</button>
     </div>
   </header>
 
-  <!-- Arrange Toolbar -->
-  <section class="s1-toolbar">
-    <div class="tool-group" id="toolGroup">
-      <button class="tool-btn active" data-tool="arrow" title="Arrow / Move &amp; Resize (1)">↖</button>
-      <button class="tool-btn" data-tool="range" title="Range Selection (2)">▭</button>
-      <button class="tool-btn" data-tool="split" title="Split / Razor Tool (3)">✂</button>
-      <button class="tool-btn" data-tool="eraser" title="Eraser Tool (4)">⌫</button>
-      <button class="tool-btn" data-tool="paint" title="Paint / Duplicate Event (5)">✎</button>
-      <button class="tool-btn" data-tool="mute" title="Mute / Unmute Event (6)">🔇</button>
-    </div>
-    <div class="sep"></div>
-    <button id="snapBtn" class="active" title="Toggle Snap (N)">Snap: On</button>
-    <select id="gridSelect" class="snap-select">
-      <option value="bar">Bar</option>
-      <option value="beat" selected>1/4 Beat</option>
-      <option value="half">1/8 Note</option>
-      <option value="quarter">1/16 Note</option>
-    </select>
-    <div class="sep"></div>
-    <button id="splitCursorBtn">Split at Cursor</button>
-    <button id="dupEventBtn">Duplicate (D)</button>
-    <button id="normEventBtn">Normalize</button>
-    <button id="revEventBtn">Reverse</button>
-    <button id="undoBtn">↶ Undo</button>
-    <div class="sep"></div>
-    <button id="addTrackBtn">＋ Add Audio Track</button>
-    <div style="margin-left:auto;display:flex;align-items:center;gap:4px">
-      <button id="zoomOutBtn">−</button>
-      <span id="zoomLabel" style="min-width:38px;text-align:center;color:var(--muted)">100%</span>
-      <button id="zoomInBtn">＋</button>
-      <button id="fitBtn">Fit</button>
-    </div>
-  </section>
-
-  <!-- 3-Pane Workspace -->
-  <main class="s1-main" id="mainWorkspace">
-    <!-- Left Inspector -->
-    <aside class="inspector">
-      <div class="pane-title"><span>INSPECTOR</span><span id="inspTrackTag">TRACK</span></div>
-      <div class="card">
-        <div class="kv"><span>Track</span><b id="inspTrackName">Lead Vocal</b></div>
-        <div class="kv"><span>Volume</span><output id="inspVolOut">0.0 dB</output></div>
-        <input id="inspVol" type="range" min="0" max="1.5" step="0.01" value="1">
-        <div class="kv"><span>Pan</span><output id="inspPanOut">C</output></div>
-        <input id="inspPan" type="range" min="-1" max="1" step="0.01" value="0">
+  <main class="container">
+    <section class="hero">
+      <div class="role-pill"><i></i><span id="heroRole">ICT Support &amp; Operations Specialist</span></div>
+      <h1 id="heroHeadline">Hands-on ICT support, network setup, and systems troubleshooting.</h1>
+      <p id="heroBio">ICT professional with a Level 4, 5 &amp; 6 Advanced Diploma in Professional Computer Engineering and over a year of hands-on experience in technical support, router and broadband set-up, and user assistance. Calm under pressure, courteous with users at every skill level, careful with records and confidential information, and quick to learn new systems.</p>
+      <div class="hero-cta">
+        <a href="#experience" class="btn primary">View Experience</a>
+        <a href="https://cypress212.github.io/KwachaCuban/" target="_blank" rel="noopener noreferrer" class="btn">Kwacha Cuban Project ↗</a>
+        <button class="btn" id="openExportHero">Export DOCX / PDF</button>
       </div>
-
-      <div class="pane-title"><span>INSERTS</span><span>CHANNEL STRIP</span></div>
-      <div class="card" id="insertsCard">
-        <div class="insert-row"><label><span class="insert-dot on" id="dot-hp"></span><input type="checkbox" id="fx-hp" checked> High-Pass (85 Hz)</label></div>
-        <div class="insert-row"><label><span class="insert-dot on" id="dot-eq"></span><input type="checkbox" id="fx-eq" checked> Pro EQ (Presence)</label></div>
-        <div class="insert-row"><label><span class="insert-dot on" id="dot-comp"></span><input type="checkbox" id="fx-comp" checked> Compressor (4:1)</label></div>
-        <div class="insert-row"><label><span class="insert-dot" id="dot-deess"></span><input type="checkbox" id="fx-deess"> De-Esser (6.5 kHz)</label></div>
-        <div class="insert-row"><label><span class="insert-dot" id="dot-sat"></span><input type="checkbox" id="fx-sat"> Redlight Saturation</label></div>
+      <div class="hero-meta">
+        <div><span>Location</span><b id="metaLocation">Area 36, Lilongwe Urban, Malawi</b></div>
+        <div><span>Education</span><b>Adv. Diploma, Computer Engineering (2022–2024)</b></div>
+        <div><span>Languages</span><b>English, Chichewa (Fluent)</b></div>
       </div>
+    </section>
 
-      <div class="pane-title"><span>SENDS</span><span>FX BUS</span></div>
-      <div class="card">
-        <div class="kv"><span>Room Reverb</span><output id="sendRevOut">15%</output></div>
-        <input id="sendRev" type="range" min="0" max="0.6" step="0.01" value="0.15">
-        <div class="kv"><span>Analog Delay (1/8)</span><output id="sendDelOut">10%</output></div>
-        <input id="sendDel" type="range" min="0" max="0.6" step="0.01" value="0.10">
+    <section id="work">
+      <div class="sec-head">
+        <div><small>Work &amp; Practice Areas</small><h2>Projects &amp; Capabilities</h2></div>
+        <div class="filters" id="filterGroup">
+          <button class="filter-btn active" data-cat="all">All</button>
+          <button class="filter-btn" data-cat="web">Web</button>
+          <button class="filter-btn" data-cat="support">Support</button>
+          <button class="filter-btn" data-cat="networks">Networks</button>
+          <button class="filter-btn" data-cat="operations">Operations</button>
+        </div>
       </div>
+      <div class="grid" id="projectGrid"></div>
+    </section>
 
-      <div class="pane-title"><span>EVENT INSPECTOR</span><span id="evtTag">NONE</span></div>
-      <div class="card">
-        <div class="kv"><span>Event Gain</span><output id="evtGainOut">0.0 dB</output></div>
-        <input id="evtGain" type="range" min="0.1" max="2" step="0.02" value="1">
-        <div class="kv"><span>Fade In</span><output id="evtFadeInOut">0.00 s</output></div>
-        <input id="evtFadeIn" type="range" min="0" max="2" step="0.02" value="0">
-        <div class="kv"><span>Fade Out</span><output id="evtFadeOutOut">0.00 s</output></div>
-        <input id="evtFadeOut" type="range" min="0" max="2" step="0.02" value="0">
-      </div>
-    </aside>
-
-    <!-- Center Arrange -->
-    <section class="arrange">
-      <div class="timeline-scroll" id="timelineScroll">
-        <div class="timeline-inner" id="timelineInner">
-          <div class="ruler-row">
-            <div class="ruler-corner"><span>TRACKS</span><span id="trackCount">4</span></div>
-            <div class="ruler" id="ruler"><div class="loop-brace" id="loopBrace"></div></div>
+    <section id="experience">
+      <div class="two-col">
+        <div>
+          <div class="sec-head" style="margin-bottom:16px">
+            <div><small>Career</small><h2>Professional Experience</h2></div>
           </div>
-          <div class="tracks-wrap" id="tracksWrap"></div>
-          <div class="range-box" id="rangeBox"></div>
-          <div class="slice-line" id="sliceLine"></div>
-          <div class="playhead" id="playhead"></div>
+          <div class="exp-list">
+            <article class="exp-card">
+              <div class="exp-top"><h3>Technical Support Executive (Sun King Campaign)</h3><span>Dec 2025 – Present</span></div>
+              <div class="exp-org">iSON Xperience · Lilongwe</div>
+              <ul>
+                <li>Diagnose and resolve hardware, software, and connectivity issues for customers.</li>
+                <li>Guide users through troubleshooting steps clearly and within required timelines.</li>
+                <li>Analyse system logs and fault reports to find root causes.</li>
+                <li>Maintain accurate records of all interactions and resolutions, including KYC verification.</li>
+                <li>Escalate unresolved issues to the right teams and follow up until closed.</li>
+              </ul>
+            </article>
+
+            <article class="exp-card">
+              <div class="exp-top"><h3>ICT Support &amp; Internet Services Assistant</h3><span>Mar 2026</span></div>
+              <div class="exp-org">Wuya Internet Services · 1 March 2026 – 30 March 2026</div>
+              <ul>
+                <li>Provided internet connectivity services and helped customers with device and network set-up.</li>
+                <li>Kept service records and reported issues to supervisors.</li>
+              </ul>
+            </article>
+
+            <article class="exp-card">
+              <div class="exp-top"><h3>Data &amp; Technical Promoter</h3><span>Jun – Dec 2025</span></div>
+              <div class="exp-org">Airtel Malawi</div>
+              <ul>
+                <li>Configured routers and supported Home Broadband installations for customers.</li>
+                <li>Gave technical help on device-specific hardware and software problems.</li>
+                <li>Documented recurring faults and reported them to technical teams.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-head" style="margin-bottom:16px">
+            <div><small>Toolkit &amp; Training</small><h2>Core Skills &amp; Education</h2></div>
+          </div>
+          <div class="skills-wrap">
+            <span class="skill-pill">Hardware, Software &amp; Connectivity</span>
+            <span class="skill-pill">Windows OS &amp; Software Setup</span>
+            <span class="skill-pill">Router Config (LAN, Wi-Fi, TCP/IP, DNS, DHCP)</span>
+            <span class="skill-pill">IT Security &amp; Server Mgmt</span>
+            <span class="skill-pill">Virtualisation</span>
+            <span class="skill-pill">Log Analysis &amp; Escalation</span>
+            <span class="skill-pill">KYC Verification &amp; Fault Logging</span>
+            <span class="skill-pill">MS Office (Word, Excel, Outlook)</span>
+            <span class="skill-pill">English &amp; Chichewa</span>
+          </div>
+
+          <div class="edu-box">
+            <b>Level 4, 5 &amp; 6 Advanced Diploma in Professional Computer Engineering</b>
+            <small>Lilongwe Technical College / ABMA Education · 2022–2024</small>
+          </div>
+
+          <div class="edu-box" style="margin-bottom:0">
+            <b>Malawi School Certificate of Education (MSCE)</b>
+            <small>Sosten Gwengwe Foundation · 2021</small>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Right Studio One Browser -->
-    <aside class="browser">
-      <div class="browser-tabs" id="browserTabs">
-        <button class="active" data-tab="presets">Presets</button>
-        <button data-tab="effects">Effects</button>
-        <button data-tab="files">Files</button>
+    <section id="referees">
+      <div class="sec-head" style="margin-bottom:18px">
+        <div><small>References</small><h2>Referees</h2></div>
       </div>
-      <div class="browser-body" id="browserBody"></div>
-    </aside>
+      <div class="ref-grid">
+        <div class="ref-card">
+          <b>Mr. Sama Lubani</b>
+          <small>Senior Supervisor, iSON Xperience</small>
+          <div class="ref-contact">+265 993 700 929<br>samaluban@isonexperience.com</div>
+        </div>
+        <div class="ref-card">
+          <b>Mr. Steven Mononga</b>
+          <small>Sales Supervisor, Airtel Malawi</small>
+          <div class="ref-contact">+265 993 863 718</div>
+        </div>
+        <div class="ref-card">
+          <b>Mr. Chikontha</b>
+          <small>Head of ICT Department, Lilongwe Technical College</small>
+          <div class="ref-contact">+265 999 308 959<br>williamschikontha@gmail.com</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" style="border-bottom:none">
+      <div class="contact-box">
+        <div>
+          <h2>Get in touch</h2>
+          <p><span id="contactLoc">Area 36, Lilongwe Urban</span> · <b id="contactPhoneText">+265 994 026 866</b> / <b id="contactPhone2Text">+265 899 713 900</b> · <b id="contactEmailText">josephkampenya212@gmail.com</b></p>
+        </div>
+        <div class="contact-actions">
+          <a class="btn primary" href="mailto:josephkampenya212@gmail.com" id="mailtoBtn">Email Joseph</a>
+          <button class="btn" id="copyEmailBtn">Copy Email</button>
+          <button class="btn" id="copyPhoneBtn">Copy Phone</button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Bottom MixConsole -->
-  <section class="mix-console">
-    <div class="mix-head">
-      <b>MixConsole</b>
-      <span style="color:var(--muted)">Drag faders · Live stereo peak metering · Full FX chain rendered on WAV export</span>
-    </div>
-    <div class="mix-strips" id="mixStrips"></div>
-  </section>
-
-  <!-- Bottom Transport -->
-  <footer class="s1-transport">
-    <div class="t-btns">
-      <button id="rtzBtn" title="Return to Zero (,)">|◄</button>
-      <button id="stopBtn" title="Stop (0)">■</button>
-      <button id="playBtn" class="play" title="Play / Pause (Space)">▶</button>
-      <button id="recBtn" class="rec" title="Record onto Armed Track (*)">●</button>
-      <button id="loopBtn" class="active" title="Toggle Loop (/)">↻</button>
-      <button id="clickBtn" title="Metronome Click (C)">▲</button>
-    </div>
-
-    <div class="lcd-group">
-      <div><div class="lcd-val" id="lcdTime">00:00:00.00</div><div class="lcd-sub">TIMECODE</div></div>
-      <div class="sep"></div>
-      <div><div class="lcd-val" id="lcdBars">1.1.1</div><div class="lcd-sub">BARS.BEATS</div></div>
-      <div class="sep"></div>
-      <div class="bpm-box"><input id="bpmInput" type="number" min="50" max="220" value="110"><div class="lcd-sub">TEMPO</div></div>
-      <div class="sep"></div>
-      <div><div style="font-weight:700">4/4</div><div class="lcd-sub">SIG</div></div>
-    </div>
-
-    <div style="margin-left:auto;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:11px">
-      <span id="engineStatus">Engine: Idle</span>
-      <span>48.0 kHz · 32-bit float</span>
-      <span id="toolHint">Tool: Arrow (Drag edges to resize · Top corners to fade · Top-mid to gain · Alt+Drag to slip)</span>
-    </div>
+  <footer>
+    <span id="footerName">Joseph Kampenya</span> · ICT Support &amp; Operations Specialist · Lilongwe, Malawi
   </footer>
-</div>
 
-<div class="toast" id="toast"></div>
-
-<script>
-const $ = id => document.getElementById(id);
-const uid = () => (typeof crypto !== 'undefined' && crypto.randomUUID)
-  ? crypto.randomUUID()
-  : 's1-' + Math.random().toString(36).slice(2, 10);
-
-const COLORS = ['#2d8cf0', '#1fb8a6', '#8e6ce6', '#e69138', '#cf6679', '#38c172'];
-const HEAD_W = 190;
-const BASE_PPS = 54;
-
-let audioCtx = null, masterGain = null, masterLim = null, masterAnalyser = null, revIR = null;
-let tracks = [], selectedTrackId = null, selectedEventId = null, armedTrackId = null;
-let playing = false, playStart = 0, playOffset = 0, raf = 0;
-let zoom = 1, bpm = 110, snapOn = true, gridMode = 'beat', activeTool = 'arrow';
-let loopOn = true, loopStart = 0, loopEnd = (60 / 110) * 16, clickOn = false, nextClickBeat = 0;
-let recordStream = null, recorder = null, recChunks = [], recStart = 0;
-let activeSources = [], undoStack = [], browserTab = 'presets';
-
-const now = () => audioCtx ? audioCtx.currentTime : 0;
-const pps = () => BASE_PPS * zoom;
-
-function toast(msg) {
-  const el = $('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove('show'), 2300);
-}
-
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-function makeReverbIR(ctx, sec = 1.7, decay = 2.5) {
-  const len = Math.floor(ctx.sampleRate * sec);
-  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = ir.getChannelData(ch);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
-  }
-  return ir;
-}
-
-function makeSatCurve(amount = 18) {
-  const n = 2048, curve = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const x = (i * 2) / n - 1;
-    curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
-  }
-  return curve;
-}
-
-function ensureAudio() {
-  if (audioCtx) return;
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-  masterGain = audioCtx.createGain();
-  masterLim = audioCtx.createDynamicsCompressor();
-  masterLim.threshold.value = -1; masterLim.knee.value = 0; masterLim.ratio.value = 20;
-  masterLim.attack.value = 0.002; masterLim.release.value = 0.1;
-  masterAnalyser = audioCtx.createAnalyser(); masterAnalyser.fftSize = 256;
-  revIR = makeReverbIR(audioCtx);
-  masterGain.connect(masterLim);
-  masterLim.connect(masterAnalyser);
-  masterAnalyser.connect(audioCtx.destination);
-}
-
-function snapSec(sec, forceFree = false) {
-  if (!snapOn || forceFree) return Math.max(0, sec);
-  const beat = 60 / bpm;
-  const step = gridMode === 'bar' ? beat * 4 : gridMode === 'beat' ? beat : gridMode === 'half' ? beat / 2 : beat / 4;
-  return Math.max(0, Math.round(sec / step) * step);
-}
-
-function makeTrack(name, color = COLORS[tracks.length % COLORS.length]) {
-  ensureAudio();
-  const t = {
-    id: uid(), name, color,
-    gain: 1, pan: 0, mute: false, solo: false,
-    fx: { hp: true, eq: true, comp: true, deess: false, sat: false },
-    sendRev: 0.15, sendDel: 0.10,
-    events: []
-  };
-  t.in = audioCtx.createGain();
-  t.hp = audioCtx.createBiquadFilter(); t.hp.type = 'highpass'; t.hp.frequency.value = 85;
-  t.eq = audioCtx.createBiquadFilter(); t.eq.type = 'peaking'; t.eq.frequency.value = 3200; t.eq.Q.value = 0.9; t.eq.gain.value = 3.5;
-  t.de = audioCtx.createBiquadFilter(); t.de.type = 'peaking'; t.de.frequency.value = 6500; t.de.Q.value = 2.6; t.de.gain.value = 0;
-  t.sat = audioCtx.createWaveShaper(); t.sat.curve = makeSatCurve(0); t.sat.oversample = '2x';
-  t.comp = audioCtx.createDynamicsCompressor(); t.comp.threshold.value = -18; t.comp.ratio.value = 4; t.comp.attack.value = 0.005; t.comp.release.value = 0.12;
-
-  t.dry = audioCtx.createGain(); t.dry.gain.value = 1;
-  t.rev = audioCtx.createConvolver(); t.rev.buffer = revIR;
-  t.revG = audioCtx.createGain(); t.revG.gain.value = t.sendRev;
-  t.del = audioCtx.createDelay(1.0); t.del.delayTime.value = (60 / bpm) * 0.5;
-  t.delFb = audioCtx.createGain(); t.delFb.gain.value = 0.25;
-  t.delG = audioCtx.createGain(); t.delG.gain.value = t.sendDel;
-
-  t.panNode = audioCtx.createStereoPanner();
-  t.gainNode = audioCtx.createGain();
-  t.analyser = audioCtx.createAnalyser(); t.analyser.fftSize = 256;
-
-  t.in.connect(t.hp); t.hp.connect(t.eq); t.eq.connect(t.de); t.de.connect(t.sat); t.sat.connect(t.comp);
-  t.comp.connect(t.dry); t.dry.connect(t.panNode);
-  t.comp.connect(t.rev); t.rev.connect(t.revG); t.revG.connect(t.panNode);
-  t.comp.connect(t.del); t.del.connect(t.delFb); t.delFb.connect(t.del); t.del.connect(t.delG); t.delG.connect(t.panNode);
-  t.panNode.connect(t.gainNode); t.gainNode.connect(t.analyser); t.analyser.connect(masterGain);
-
-  tracks.push(t);
-  selectedTrackId = t.id;
-  syncTrackFX(t);
-  return t;
-}
-
-function syncTrackFX(t) {
-  if (!t || !audioCtx) return;
-  const time = now();
-  t.hp.frequency.setTargetAtTime(t.fx.hp ? 85 : 10, time, 0.01);
-  t.eq.gain.setTargetAtTime(t.fx.eq ? 3.5 : 0, time, 0.01);
-  t.de.gain.setTargetAtTime(t.fx.deess ? -4.5 : 0, time, 0.01);
-  t.sat.curve = makeSatCurve(t.fx.sat ? 18 : 0);
-  t.comp.ratio.setTargetAtTime(t.fx.comp ? 4 : 1, time, 0.01);
-  t.comp.threshold.setTargetAtTime(t.fx.comp ? -18 : 0, time, 0.01);
-  t.revG.gain.setTargetAtTime(t.sendRev, time, 0.01);
-  t.delG.gain.setTargetAtTime(t.sendDel, time, 0.01);
-}
-
-function selTrack() { return tracks.find(t => t.id === selectedTrackId) || tracks[0]; }
-function findEvt(id) {
-  for (const t of tracks) {
-    const e = t.events.find(x => x.id === id);
-    if (e) return { track: t, evt: e };
-  }
-  return null;
-}
-
-function saveUndo(label = 'Edit') {
-  undoStack.push({
-    label,
-    tracks: tracks.map(t => ({ id: t.id, events: t.events.map(e => ({ ...e })) }))
-  });
-  if (undoStack.length > 35) undoStack.shift();
-}
-
-function undo() {
-  const s = undoStack.pop();
-  if (!s) { toast('Nothing to undo'); return; }
-  s.tracks.forEach(st => {
-    const t = tracks.find(x => x.id === st.id);
-    if (t) t.events = st.events.map(e => ({ ...e }));
-  });
-  render();
-  toast('Undid ' + s.label);
-}
-
-function seedSong() {
-  tracks = [];
-  const names = ['Lead Vocal', 'Vocal Double', 'Ad-Libs', 'Instrumental Beat'];
-  names.forEach((n, i) => makeTrack(n, COLORS[i]));
-  selectedTrackId = tracks[0].id;
-  armedTrackId = tracks[0].id;
-  loopStart = 0;
-  loopEnd = (60 / bpm) * 16;
-}
-
-function timelineLengthSec() {
-  let max = 32;
-  tracks.forEach(t => t.events.forEach(e => { max = Math.max(max, e.start + e.duration + 6); }));
-  return max;
-}
-
-function render() {
-  renderRuler();
-  renderTracks();
-  renderInspector();
-  renderMixConsole();
-  renderBrowser();
-  $('trackCount').textContent = tracks.length;
-}
-
-function renderRuler() {
-  const ruler = $('ruler');
-  const inner = $('timelineInner');
-  const totalSec = timelineLengthSec();
-  const px = pps();
-  const laneW = Math.max(920, Math.ceil(totalSec * px));
-  inner.style.width = `${HEAD_W + laneW}px`;
-  ruler.innerHTML = '<div class="loop-brace" id="loopBrace"></div>';
-
-  const brace = $('loopBrace');
-  brace.style.left = `${loopStart * px}px`;
-  brace.style.width = `${Math.max(12, (loopEnd - loopStart) * px)}px`;
-  brace.style.opacity = loopOn ? '1' : '0.25';
-
-  const beat = 60 / bpm, bar = beat * 4;
-  const bars = Math.ceil(totalSec / bar);
-  for (let b = 0; b <= bars; b++) {
-    const x = b * bar * px;
-    const barEl = document.createElement('div');
-    barEl.className = 'ruler-bar';
-    barEl.style.left = `${x}px`;
-    barEl.textContent = `${b + 1}`;
-    ruler.appendChild(barEl);
-    for (let s = 1; s < 4; s++) {
-      const sub = document.createElement('div');
-      sub.className = 'ruler-beat';
-      sub.style.left = `${x + s * beat * px}px`;
-      ruler.appendChild(sub);
-    }
-  }
-}
-
-function renderTracks() {
-  const wrap = $('tracksWrap');
-  wrap.innerHTML = '';
-  const px = pps();
-  const beatPx = (60 / bpm) * px;
-
-  tracks.forEach(t => {
-    const row = document.createElement('div');
-    row.className = 'track-row';
-    const head = document.createElement('div');
-    head.className = 'track-head' + (t.id === selectedTrackId ? ' selected' : '');
-    head.style.setProperty('--trk-color', t.color);
-    head.innerHTML = `
-      <div class="trk-top">
-        <span class="trk-name">${esc(t.name)}</span>
-        <span style="font-size:10px;color:var(--muted)">${t.events.length} evt</span>
+  <!-- Project / Capability Modal -->
+  <div class="backdrop" id="modalBackdrop">
+    <div class="modal" id="modalCard">
+      <div class="modal-head">
+        <h3 id="modalTitle">Project</h3>
+        <button class="btn" id="closeModal">Close</button>
       </div>
-      <div class="trk-btns">
-        <button data-act="mute" class="${t.mute ? 'on' : ''}">M</button>
-        <button data-act="solo" class="${t.solo ? 'on' : ''}">S</button>
-        <button data-act="arm" class="${armedTrackId === t.id ? 'on' : ''}">R</button>
-      </div>`;
-    head.onclick = e => {
-      const act = e.target.dataset.act;
-      if (act) {
-        e.stopPropagation();
-        if (act === 'mute') t.mute = !t.mute;
-        if (act === 'solo') t.solo = !t.solo;
-        if (act === 'arm') { armedTrackId = t.id; toast('Armed ' + t.name); }
-        applyMix(); render(); return;
-      }
-      selectedTrackId = t.id;
-      render();
-    };
-
-    const lane = document.createElement('div');
-    lane.className = 'clip-lane';
-    lane.dataset.trackId = t.id;
-    lane.style.backgroundSize = `${Math.max(8, beatPx)}px 100%`;
-
-    lane.addEventListener('dragover', e => { e.preventDefault(); lane.classList.add('drag-over'); });
-    lane.addEventListener('dragleave', () => lane.classList.remove('drag-over'));
-    lane.addEventListener('drop', e => {
-      e.preventDefault(); lane.classList.remove('drag-over');
-      if (e.dataTransfer.files && e.dataTransfer.files.length) {
-        const rect = lane.getBoundingClientRect();
-        importFiles(e.dataTransfer.files, t, snapSec((e.clientX - rect.left) / px, e.shiftKey));
-      }
-    });
-
-    lane.addEventListener('mousedown', e => {
-      if (e.target !== lane) return;
-      if (activeTool === 'paint') {
-        const ref = findEvt(selectedEventId);
-        if (!ref) { toast('Select an event first to paint copies'); return; }
-        saveUndo('Paint event');
-        const rect = lane.getBoundingClientRect();
-        const copy = { ...ref.evt, id: uid(), start: snapSec((e.clientX - rect.left) / px, e.shiftKey) };
-        t.events.push(copy);
-        selectedTrackId = t.id; selectedEventId = copy.id;
-        render();
-      } else if (activeTool === 'range') {
-        const rect = lane.getBoundingClientRect();
-        const startX = e.clientX - rect.left;
-        const box = $('rangeBox');
-        box.style.display = 'block';
-        const onMove = ev => {
-          const curX = ev.clientX - rect.left;
-          box.style.left = `${HEAD_W + Math.min(startX, curX)}px`;
-          box.style.width = `${Math.abs(curX - startX)}px`;
-        };
-        const onUp = ev => {
-          window.removeEventListener('mousemove', onMove);
-          window.removeEventListener('mouseup', onUp);
-          const curX = ev.clientX - rect.left;
-          const a = snapSec(Math.min(startX, curX) / px), b = snapSec(Math.max(startX, curX) / px);
-          if (b - a > 0.1) { loopStart = a; loopEnd = b; renderRuler(); toast(`Range set: ${a.toFixed(2)}s – ${b.toFixed(2)}s`); }
-        };
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onUp);
-      } else {
-        selectedTrackId = t.id;
-        renderInspector();
-      }
-    });
-
-    t.events.forEach(ev => {
-      const el = document.createElement('div');
-      el.className = 's1-event' + (ev.id === selectedEventId ? ' selected' : '') + (ev.muted ? ' muted-evt' : '');
-      el.style.setProperty('--evt-color', t.color);
-      el.style.left = `${ev.start * px}px`;
-      el.style.width = `${Math.max(14, ev.duration * px)}px`;
-
-      const headBar = document.createElement('div');
-      headBar.className = 'evt-head';
-      const db = (20 * Math.log10(Math.max(0.01, ev.gain))).toFixed(1);
-      headBar.innerHTML = `<span>${esc(ev.name)}</span><span>${ev.muted ? 'MUTE ' : ''}${ev.gain !== 1 ? db + 'dB ' : ''}${ev.duration.toFixed(2)}s</span>`;
-
-      const canvas = document.createElement('canvas');
-      const wPx = Math.max(24, Math.min(2400, Math.round(ev.duration * px)));
-      canvas.width = wPx; canvas.height = 52;
-      drawEventWave(canvas, ev, t.color);
-
-      const edgeL = document.createElement('div'); edgeL.className = 'edge-handle l';
-      const edgeR = document.createElement('div'); edgeR.className = 'edge-handle r';
-      const fadeL = document.createElement('div'); fadeL.className = 'fade-flag'; fadeL.style.left = `${Math.min(wPx - 12, Math.round(ev.fadeIn * px))}px`;
-      const fadeR = document.createElement('div'); fadeR.className = 'fade-flag'; fadeR.style.right = `${Math.min(wPx - 12, Math.round(ev.fadeOut * px))}px`;
-      const gainH = document.createElement('div'); gainH.className = 'gain-knob-handle'; gainH.title = 'Drag up/down for Event Gain';
-
-      el.append(headBar, canvas, edgeL, edgeR, fadeL, fadeR, gainH);
-      wireEvent(el, edgeL, edgeR, fadeL, fadeR, gainH, canvas, t, ev);
-      lane.appendChild(el);
-    });
-
-    row.append(head, lane);
-    wrap.appendChild(row);
-  });
-}
-
-function drawEventWave(canvas, ev, color) {
-  const ctx = canvas.getContext('2d');
-  const W = canvas.width, H = canvas.height, mid = H / 2;
-  ctx.clearRect(0, 0, W, H);
-  if (!ev.buffer) return;
-
-  const sr = ev.buffer.sampleRate, data = ev.buffer.getChannelData(0);
-  const startSamp = Math.max(0, Math.floor(ev.offset * sr));
-  const totalSamp = Math.max(1, Math.floor(ev.duration * sr));
-  const step = Math.max(1, Math.floor(totalSamp / W));
-
-  ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.beginPath();
-  for (let x = 0; x < W; x++) {
-    const idx = startSamp + Math.floor((x / W) * totalSamp);
-    let min = 1, max = -1;
-    for (let j = 0; j < step; j++) {
-      const v = data[idx + j]; if (v === undefined) break;
-      if (v < min) min = v; if (v > max) max = v;
-    }
-    if (min > max) { min = 0; max = 0; }
-    const tPos = (x / W) * ev.duration;
-    let env = ev.gain;
-    if (ev.fadeIn > 0 && tPos < ev.fadeIn) env *= (tPos / ev.fadeIn);
-    if (ev.fadeOut > 0 && (ev.duration - tPos) < ev.fadeOut) env *= Math.max(0, (ev.duration - tPos) / ev.fadeOut);
-    ctx.moveTo(x + 0.5, Math.max(1, Math.min(H - 1, mid + min * (mid - 2) * env)));
-    ctx.lineTo(x + 0.5, Math.max(1, Math.min(H - 1, mid + max * (mid - 2) * env)));
-  }
-  ctx.stroke();
-
-  if (ev.fadeIn > 0.01) {
-    const fx = Math.min(W, (ev.fadeIn / ev.duration) * W);
-    ctx.fillStyle = 'rgba(0,0,0,0.34)';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(fx, 0); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(fx, 0); ctx.stroke();
-  }
-  if (ev.fadeOut > 0.01) {
-    const fx = Math.max(0, W - (ev.fadeOut / ev.duration) * W);
-    ctx.fillStyle = 'rgba(0,0,0,0.34)';
-    ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(fx, 0); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(fx, 0); ctx.lineTo(W, H); ctx.stroke();
-  }
-}
-
-function wireEvent(el, edgeL, edgeR, fadeL, fadeR, gainH, canvas, track, ev) {
-  const px = pps();
-
-  el.addEventListener('mousemove', e => {
-    if (activeTool !== 'split') { $('sliceLine').style.display = 'none'; return; }
-    const rect = $('timelineInner').getBoundingClientRect();
-    const cut = snapSec((e.clientX - rect.left - HEAD_W) / px, e.shiftKey);
-    $('sliceLine').style.display = 'block';
-    $('sliceLine').style.left = `${HEAD_W + cut * px}px`;
-  });
-  el.addEventListener('mouseleave', () => { $('sliceLine').style.display = 'none'; });
-
-  el.addEventListener('mousedown', e => {
-    e.stopPropagation();
-    selectedTrackId = track.id; selectedEventId = ev.id;
-
-    if (activeTool === 'eraser') {
-      saveUndo('Delete event');
-      track.events = track.events.filter(x => x.id !== ev.id);
-      selectedEventId = null; render(); toast('Event deleted'); return;
-    }
-    if (activeTool === 'mute') {
-      saveUndo('Mute event');
-      ev.muted = !ev.muted; render(); return;
-    }
-    if (activeTool === 'split') {
-      const rect = el.parentElement.getBoundingClientRect();
-      splitEventAt(track, ev, snapSec((e.clientX - rect.left) / px, e.shiftKey));
-      $('sliceLine').style.display = 'none';
-      return;
-    }
-
-    let mode = 'move';
-    if (e.target === edgeL) mode = 'trim-l';
-    else if (e.target === edgeR) mode = 'trim-r';
-    else if (e.target === fadeL) mode = 'fade-in';
-    else if (e.target === fadeR) mode = 'fade-out';
-    else if (e.target === gainH) mode = 'gain';
-    else if (e.altKey) mode = 'slip';
-
-    saveUndo(mode === 'move' ? 'Move event' : 'Edit event');
-    const sx = e.clientX, sy = e.clientY;
-    const oStart = ev.start, oOff = ev.offset, oDur = ev.duration, oFI = ev.fadeIn, oFO = ev.fadeOut, oGain = ev.gain;
-    const maxBuf = ev.buffer ? ev.buffer.duration : oDur;
-
-    const onMove = mv => {
-      const dxSec = (mv.clientX - sx) / px;
-      if (mode === 'move') {
-        ev.start = snapSec(oStart + dxSec, mv.shiftKey);
-        el.style.left = `${ev.start * px}px`;
-        const below = document.elementFromPoint(mv.clientX, mv.clientY);
-        const lane = below && below.closest('.clip-lane');
-        if (lane && lane.dataset.trackId !== track.id) {
-          const nt = tracks.find(x => x.id === lane.dataset.trackId);
-          if (nt) {
-            track.events = track.events.filter(x => x.id !== ev.id);
-            nt.events.push(ev); track = nt; selectedTrackId = nt.id;
-            lane.appendChild(el);
-          }
-        }
-      } else if (mode === 'trim-l') {
-        let d = Math.max(-oOff, Math.min(oDur - 0.05, dxSec));
-        if (!mv.shiftKey) d = Math.max(-oOff, Math.min(oDur - 0.05, snapSec(oStart + d, false) - oStart));
-        ev.start = oStart + d; ev.offset = oOff + d; ev.duration = oDur - d;
-        el.style.left = `${ev.start * px}px`; el.style.width = `${Math.max(14, ev.duration * px)}px`;
-        drawEventWave(canvas, ev, track.color);
-      } else if (mode === 'trim-r') {
-        const maxD = maxBuf - oOff;
-        let nd = Math.max(0.05, Math.min(maxD, oDur + dxSec));
-        if (!mv.shiftKey) nd = Math.max(0.05, Math.min(maxD, snapSec(oStart + nd, false) - oStart));
-        ev.duration = nd; el.style.width = `${Math.max(14, ev.duration * px)}px`;
-        drawEventWave(canvas, ev, track.color);
-      } else if (mode === 'fade-in') {
-        ev.fadeIn = Math.max(0, Math.min(ev.duration - ev.fadeOut, oFI + dxSec));
-        fadeL.style.left = `${Math.round(ev.fadeIn * px)}px`;
-        drawEventWave(canvas, ev, track.color);
-      } else if (mode === 'fade-out') {
-        ev.fadeOut = Math.max(0, Math.min(ev.duration - ev.fadeIn, oFO - dxSec));
-        fadeR.style.right = `${Math.round(ev.fadeOut * px)}px`;
-        drawEventWave(canvas, ev, track.color);
-      } else if (mode === 'gain') {
-        ev.gain = Math.max(0.1, Math.min(2.0, oGain + (sy - mv.clientY) * 0.015));
-        drawEventWave(canvas, ev, track.color);
-      } else if (mode === 'slip') {
-        ev.offset = Math.max(0, Math.min(Math.max(0, maxBuf - oDur), oOff - dxSec));
-        drawEventWave(canvas, ev, track.color);
-      }
-      renderInspector();
-    };
-    const onUp = () => {
-      window.removeEventListener('mousemove', onMove);
-      window.removeEventListener('mouseup', onUp);
-      render();
-    };
-    window.addEventListener('mousemove', onMove);
-    window.addEventListener('mouseup', onUp);
-  });
-}
-
-function splitEventAt(track, ev, cutSec) {
-  if (cutSec <= ev.start + 0.04 || cutSec >= ev.start + ev.duration - 0.04) {
-    toast('Click inside the event to split'); return;
-  }
-  saveUndo('Split event');
-  const leftDur = cutSec - ev.start;
-  const rightEvt = {
-    id: uid(), name: ev.name + ' (2)', buffer: ev.buffer,
-    start: cutSec, offset: ev.offset + leftDur, duration: ev.duration - leftDur,
-    gain: ev.gain, fadeIn: 0, fadeOut: ev.fadeOut, muted: ev.muted
-  };
-  ev.duration = leftDur; ev.fadeOut = 0;
-  track.events.push(rightEvt);
-  selectedEventId = rightEvt.id;
-  render(); toast('Split event at ' + cutSec.toFixed(2) + 's');
-}
-
-function renderInspector() {
-  const t = selTrack();
-  if (!t) return;
-  $('inspTrackName').textContent = t.name;
-  $('inspVol').value = t.gain;
-  $('inspVolOut').textContent = `${(20 * Math.log10(Math.max(0.0001, t.gain))).toFixed(1)} dB`;
-  $('inspPan').value = t.pan;
-  $('inspPanOut').textContent = t.pan === 0 ? 'C' : (t.pan < 0 ? `L ${Math.round(-t.pan * 100)}` : `R ${Math.round(t.pan * 100)}`);
-
-  ['hp', 'eq', 'comp', 'deess', 'sat'].forEach(k => {
-    $('fx-' + k).checked = !!t.fx[k];
-    $('dot-' + k).classList.toggle('on', !!t.fx[k]);
-  });
-  $('sendRev').value = t.sendRev; $('sendRevOut').textContent = `${Math.round(t.sendRev * 100)}%`;
-  $('sendDel').value = t.sendDel; $('sendDelOut').textContent = `${Math.round(t.sendDel * 100)}%`;
-
-  const sel = findEvt(selectedEventId);
-  if (sel) {
-    $('evtTag').textContent = sel.evt.name.slice(0, 14).toUpperCase();
-    $('evtGain').value = sel.evt.gain;
-    $('evtGainOut').textContent = `${(20 * Math.log10(Math.max(0.01, sel.evt.gain))).toFixed(1)} dB`;
-    $('evtFadeIn').value = sel.evt.fadeIn; $('evtFadeInOut').textContent = `${sel.evt.fadeIn.toFixed(2)} s`;
-    $('evtFadeOut').value = sel.evt.fadeOut; $('evtFadeOutOut').textContent = `${sel.evt.fadeOut.toFixed(2)} s`;
-  } else {
-    $('evtTag').textContent = 'NONE';
-  }
-}
-
-function renderMixConsole() {
-  const root = $('mixStrips');
-  root.innerHTML = '';
-  tracks.forEach(t => {
-    const s = document.createElement('div');
-    s.className = 'strip';
-    s.style.setProperty('--strip-color', t.color);
-    s.innerHTML = `
-      <div class="strip-title">${esc(t.name)}</div>
-      <div class="strip-mid">
-        <div class="v-meter"><i id="s1m-${t.id}"></i></div>
-        <input class="strip-fader" type="range" min="0" max="1.5" step="0.01" value="${t.gain}">
+      <p id="modalCat" style="font-size:12px;color:var(--accent);font-weight:700;margin:0 0 10px"></p>
+      <p id="modalDesc" style="color:var(--muted);margin:0"></p>
+      <div class="modal-foot">
+        <div class="tags" id="modalTags"></div>
+        <a id="modalUrl" href="#" target="_blank" rel="noopener noreferrer" class="btn primary" style="display:none">Visit Live Site ↗</a>
       </div>
-      <div class="strip-foot"><span>${(20 * Math.log10(Math.max(0.0001, t.gain))).toFixed(1)} dB</span><span>${t.mute ? 'M' : t.solo ? 'S' : 'OK'}</span></div>`;
-    s.querySelector('input').oninput = e => {
-      t.gain = +e.target.value; applyMix();
-      s.querySelector('.strip-foot span').textContent = `${(20 * Math.log10(Math.max(0.0001, t.gain))).toFixed(1)} dB`;
-      if (t.id === selectedTrackId) renderInspector();
-    };
-    root.appendChild(s);
-  });
-
-  const m = document.createElement('div');
-  m.className = 'strip master';
-  m.innerHTML = `
-    <div class="strip-title">Main Out</div>
-    <div class="strip-mid">
-      <div class="v-meter"><i id="s1m-master"></i></div>
-      <input class="strip-fader" type="range" min="0" max="1.5" step="0.01" value="${masterGain ? masterGain.gain.value : 1}">
     </div>
-    <div class="strip-foot"><span>0.0 dB</span><span>LIM</span></div>`;
-  m.querySelector('input').oninput = e => {
-    ensureAudio();
-    const v = +e.target.value;
-    masterGain.gain.setTargetAtTime(v, now(), 0.015);
-    m.querySelector('.strip-foot span').textContent = `${(20 * Math.log10(Math.max(0.0001, v))).toFixed(1)} dB`;
-  };
-  root.appendChild(m);
-}
+  </div>
 
-function renderBrowser() {
-  const body = $('browserBody');
-  body.innerHTML = '';
-  if (browserTab === 'presets') {
-    const presets = [
-      { name: 'Modern Pop Vocal', desc: 'HP + Presence + Comp + De-Esser', fx: { hp: true, eq: true, comp: true, deess: true, sat: false }, rev: 0.18, del: 0.12 },
-      { name: 'Trap / Rap Lead', desc: 'Crisp EQ + Saturation + Slap Delay', fx: { hp: true, eq: true, comp: true, deess: true, sat: true }, rev: 0.12, del: 0.18 },
-      { name: 'Warm Radio Broadcast', desc: 'HP + Comp + Subtle Saturation', fx: { hp: true, eq: false, comp: true, deess: false, sat: true }, rev: 0.04, del: 0 },
-      { name: 'R&B Velvet Space', desc: 'Lush Hall Reverb + 1/8 Delay', fx: { hp: true, eq: true, comp: true, deess: true, sat: false }, rev: 0.34, del: 0.22 },
-      { name: 'Raw Flat', desc: 'Bypass all inserts & sends', fx: { hp: false, eq: false, comp: false, deess: false, sat: false }, rev: 0, del: 0 }
-    ];
-    presets.forEach(p => {
-      const item = document.createElement('div');
-      item.className = 'browser-item';
-      item.innerHTML = `<div><b>${p.name}</b><small>${p.desc}</small></div><button>Apply</button>`;
-      item.querySelector('button').onclick = () => {
-        const t = selTrack(); if (!t) return;
-        t.fx = { ...p.fx }; t.sendRev = p.rev; t.sendDel = p.del;
-        syncTrackFX(t); renderInspector(); toast(`Applied "${p.name}" to ${t.name}`);
-      };
-      body.appendChild(item);
-    });
-  } else if (browserTab === 'effects') {
-    const effects = [
-      { key: 'hp', name: 'Pro EQ High-Pass', desc: '85 Hz 24dB/oct low-cut' },
-      { key: 'eq', name: 'Pro EQ Vocal Presence', desc: '+3.5 dB shelf @ 3.2 kHz' },
-      { key: 'comp', name: 'Studio Compressor', desc: '4:1 ratio · -18 dB threshold' },
-      { key: 'deess', name: 'Vocal De-Esser', desc: '-4.5 dB @ 6.5 kHz sibilance cut' },
-      { key: 'sat', name: 'RedlightDist Saturation', desc: 'Warm analog harmonic drive' }
-    ];
-    effects.forEach(ef => {
-      const t = selTrack();
-      const on = t ? t.fx[ef.key] : false;
-      const item = document.createElement('div');
-      item.className = 'browser-item';
-      item.innerHTML = `<div><b>${ef.name}</b><small>${ef.desc}</small></div><button class="${on ? 'active' : ''}">${on ? 'On' : 'Off'}</button>`;
-      item.querySelector('button').onclick = () => {
-        if (!t) return;
-        t.fx[ef.key] = !t.fx[ef.key];
-        syncTrackFX(t); renderInspector(); renderBrowser();
-      };
-      body.appendChild(item);
-    });
-  } else {
-    const imp = document.createElement('button');
-    imp.className = 'primary'; imp.textContent = '＋ Import Audio Files…';
-    imp.onclick = () => $('fileInput').click();
-    const demo = document.createElement('button');
-    demo.textContent = '＋ Generate Demo Vocal + Beat';
-    demo.onclick = loadDemoSong;
-    body.append(imp, demo);
-  }
-}
+  <!-- Selective Export Modal -->
+  <div class="backdrop" id="exportBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Export Portfolio / CV</h3>
+        <button class="btn" id="closeExport">Close</button>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin:0 0 14px">Choose which sections to include in your exported document, then pick a file format.</p>
 
-function applyMix() {
-  if (!audioCtx) return;
-  const anySolo = tracks.some(t => t.solo);
-  tracks.forEach(t => {
-    const ok = !(t.mute || (anySolo && !t.solo));
-    t.gainNode.gain.setTargetAtTime(ok ? t.gain : 0, now(), 0.015);
-  });
-}
+      <div class="export-actions-head">
+        <span>Include Sections</span>
+        <button id="toggleAllExport">Select / Clear All</button>
+      </div>
+      <div class="export-grid" id="exportChecks">
+        <label class="chk-card"><input type="checkbox" value="header" checked> Header &amp; Contact</label>
+        <label class="chk-card"><input type="checkbox" value="profile" checked> Professional Profile</label>
+        <label class="chk-card"><input type="checkbox" value="kwacha" checked> Kwacha Cuban Project</label>
+        <label class="chk-card"><input type="checkbox" value="capabilities" checked> ICT Capabilities</label>
+        <label class="chk-card"><input type="checkbox" value="experience" checked> Work Experience</label>
+        <label class="chk-card"><input type="checkbox" value="skills" checked> Core Skills</label>
+        <label class="chk-card"><input type="checkbox" value="education" checked> Education</label>
+        <label class="chk-card"><input type="checkbox" value="referees" checked> Referees</label>
+      </div>
 
-function stopSources() {
-  activeSources.forEach(s => { try { s.stop(); } catch {} try { s.disconnect(); } catch {} });
-  activeSources = [];
-}
+      <div class="export-actions-head"><span>Download Format</span></div>
+      <div class="format-row">
+        <button class="fmt-btn primary" data-fmt="docx"><b>Word (.docx)</b><small>Editable OOXML</small></button>
+        <button class="fmt-btn primary" data-fmt="pdf"><b>PDF (.pdf)</b><small>Print-ready CV</small></button>
+        <button class="fmt-btn" data-fmt="md"><b>Markdown (.md)</b><small>Clean text &amp; links</small></button>
+        <button class="fmt-btn" data-fmt="html"><b>HTML (.html)</b><small>Standalone page</small></button>
+        <button class="fmt-btn" data-fmt="txt"><b>Plain Text (.txt)</b><small>ATS / Copy-ready</small></button>
+        <button class="fmt-btn" data-fmt="json"><b>JSON (.json)</b><small>Structured data</small></button>
+      </div>
+    </div>
+  </div>
 
-function scheduleClick(when, accent) {
-  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-  osc.frequency.value = accent ? 1400 : 950;
-  g.gain.setValueAtTime(accent ? 0.22 : 0.12, when);
-  g.gain.exponentialRampToValueAtTime(0.001, when + 0.04);
-  osc.connect(g); g.connect(masterGain);
-  osc.start(when); osc.stop(when + 0.05);
-}
+  <!-- Live Customize Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer" id="drawerCard">
+      <div class="modal-head" style="margin-bottom:4px">
+        <h3>Edit Profile</h3>
+        <button class="btn" id="closeDrawer">Done</button>
+      </div>
+      <label class="field">Name<input id="inName" value="Joseph Kampenya"></label>
+      <label class="field">Role<input id="inRole" value="ICT Support &amp; Operations Specialist"></label>
+      <label class="field">Headline<textarea id="inHeadline" rows="2">Hands-on ICT support, network setup, and systems troubleshooting.</textarea></label>
+      <label class="field">Profile Bio<textarea id="inBio" rows="4">ICT professional with a Level 4, 5 &amp; 6 Advanced Diploma in Professional Computer Engineering and over a year of hands-on experience in technical support, router and broadband set-up, and user assistance. Calm under pressure, courteous with users at every skill level, careful with records and confidential information, and quick to learn new systems.</textarea></label>
+      <label class="field">Location<input id="inLocation" value="Area 36, Lilongwe Urban, Malawi"></label>
+      <label class="field">Primary Phone<input id="inPhone" value="+265 994 026 866"></label>
+      <label class="field">Secondary Phone<input id="inPhone2" value="+265 899 713 900"></label>
+      <label class="field">Email<input id="inEmail" value="josephkampenya212@gmail.com"></label>
+      <button class="btn primary" id="downloadHtmlBtn" style="margin-top:6px">Download Portfolio Site (.html)</button>
+    </div>
+  </div>
 
-function startPlayback() {
-  ensureAudio(); audioCtx.resume();
-  if (playing) return;
-  stopSources(); playing = true;
-  if (loopOn && playOffset >= loopEnd) playOffset = loopStart;
-  playStart = now() - playOffset;
-  nextClickBeat = Math.ceil(playOffset / (60 / bpm));
+  <div class="toast" id="toast"></div>
 
-  tracks.forEach(t => {
-    t.events.forEach(ev => {
-      if (!ev.buffer || ev.muted) return;
-      if (ev.start + ev.duration <= playOffset) return;
-      const src = audioCtx.createBufferSource(); src.buffer = ev.buffer;
-      const eg = audioCtx.createGain();
-      const when = now() + Math.max(0, ev.start - playOffset);
-      const passed = Math.max(0, playOffset - ev.start);
-      const dur = Math.max(0.01, ev.duration - passed);
-
-      eg.gain.setValueAtTime(ev.gain, when);
-      if (ev.fadeIn > 0.005 && passed < ev.fadeIn) {
-        eg.gain.setValueAtTime(ev.gain * (passed / ev.fadeIn), when);
-        eg.gain.linearRampToValueAtTime(ev.gain, when + (ev.fadeIn - passed));
+  <script>
+    const CAPABILITIES = [
+      {
+        id: 'c-kwacha', cat: 'web', year: 'Live Web App', title: 'Kwacha Cuban',
+        summary: 'A private, offline-first Malawian Kwacha (MK) budget and expense tracker that calculates your Daily Budget Left in real time.',
+        detail: 'Kwacha Cuban is a personal Malawian Kwacha (MK) budget and expense tracker built for day-to-day money management. Set your budget and target date and it calculates your Daily Budget Left in real time as you log expenses. Includes Cash, Bank, and Mobile Money wallet tracking (with transfers and split expenses), recurring bills and category caps, quick MK conversion (USD, ZAR, EUR, GBP), and offline device-only storage with an optional 4-digit PIN lock and JSON/CSV backups.',
+        tags: ['MK Budget Tracker', 'Offline-First', 'Web App'],
+        url: 'https://cypress212.github.io/KwachaCuban/',
+        shape: 'M25 110 C75 30, 145 30, 175 80 S265 130, 315 50'
+      },
+      {
+        id: 'c1', cat: 'support', year: 'iSON Xperience', title: 'Technical Support & Log Diagnostics',
+        summary: 'Diagnosing hardware, software, and connectivity faults and guiding users step by step.',
+        detail: 'On the Sun King campaign at iSON Xperience, I diagnose customer hardware, software, and connectivity issues, analyse system logs and fault reports to find root causes, maintain accurate KYC and interaction records, and follow escalated cases through to closure.',
+        tags: ['Root-Cause Logs', 'KYC Records', 'Escalation'],
+        shape: 'M20 100 Q90 35 160 85 T300 60'
+      },
+      {
+        id: 'c2', cat: 'networks', year: 'Airtel Malawi', title: 'Broadband & Router Configuration',
+        summary: 'Configuring routers and supporting Home Broadband installations with LAN, Wi-Fi, TCP/IP, DNS & DHCP.',
+        detail: 'Configured customer routers and supported Home Broadband installations at Airtel Malawi, resolving device-specific hardware and software issues and documenting recurring faults for technical teams.',
+        tags: ['Router Setup', 'TCP/IP · DNS · DHCP', 'Home Broadband'],
+        shape: 'M30 95 L100 45 L170 105 L240 35 L310 85'
+      },
+      {
+        id: 'c3', cat: 'operations', year: 'Wuya & ABMA', title: 'ICT Connectivity & Systems Training',
+        summary: 'Device and network set-up backed by Level 4–6 training in IT security, servers, and virtualisation.',
+        detail: 'Combined hands-on internet connectivity support at Wuya Internet Services with ABMA Level 4, 5 & 6 Advanced Diploma training in Windows OS configuration, IT security, networking, server management, and virtualisation.',
+        tags: ['Network Setup', 'IT Security', 'Virtualisation'],
+        shape: 'M50 80 A45 45 0 1 1 140 80 A45 45 0 1 1 50 80 M180 40 L270 40 L270 120 L180 120 Z'
       }
-      if (ev.fadeOut > 0.005) {
-        const fs = Math.max(0, ev.duration - ev.fadeOut);
-        if (passed < fs) {
-          eg.gain.setValueAtTime(ev.gain, when + (fs - passed));
-          eg.gain.linearRampToValueAtTime(0.0001, when + dur);
-        } else {
-          const rem = Math.max(0.005, ev.duration - passed);
-          eg.gain.setValueAtTime(ev.gain * (rem / ev.fadeOut), when);
-          eg.gain.linearRampToValueAtTime(0.0001, when + rem);
-        }
+    ];
+
+    const EXPERIENCE = [
+      {
+        role: 'Technical Support Executive (Sun King Campaign)',
+        org: 'iSON Xperience, Lilongwe',
+        period: 'December 2025 – Present',
+        bullets: [
+          'Diagnose and resolve hardware, software, and connectivity issues for customers',
+          'Guide users through troubleshooting steps clearly and within required timelines',
+          'Analyse system logs and fault reports to find root causes',
+          'Maintain accurate records of all interactions and resolutions, including KYC verification',
+          'Escalate unresolved issues to the right teams and follow up until closed'
+        ]
+      },
+      {
+        role: 'ICT Support & Internet Services Assistant',
+        org: 'Wuya Internet Services',
+        period: '1 March 2026 – 30 March 2026',
+        bullets: [
+          'Provided internet connectivity services and helped customers with device and network set-up',
+          'Kept service records and reported issues to supervisors'
+        ]
+      },
+      {
+        role: 'Data & Technical Promoter',
+        org: 'Airtel Malawi',
+        period: 'June 2025 – December 2025',
+        bullets: [
+          'Configured routers and supported Home Broadband installations for customers',
+          'Gave technical help on device-specific hardware and software problems',
+          'Documented recurring faults and reported them to technical teams'
+        ]
       }
-      src.connect(eg); eg.connect(t.in);
-      src.start(when, ev.offset + passed, dur);
-      activeSources.push(src);
-    });
-  });
+    ];
 
-  $('playBtn').textContent = 'Ⅱ'; $('playBtn').classList.add('playing');
-  $('engineStatus').textContent = 'Engine: Playing';
-  tick();
-}
+    const SKILLS = [
+      'User support & incident handling: hardware, software and connectivity troubleshooting',
+      'Installing and configuring software and operating systems (Windows)',
+      'Router configuration and network basics: LAN, Wi-Fi, TCP/IP, DNS, DHCP',
+      'Diploma training in IT security, networking, server management and virtualisation',
+      'Guiding users step by step by phone and in person',
+      'Accurate record keeping of faults, fixes and cases; escalating issues until closed',
+      'Microsoft Office: Word, Excel, Outlook',
+      'Fluent in English and Chichewa'
+    ];
 
-function stopPlayback(reset = false) {
-  if (playing) { playOffset = Math.max(0, now() - playStart); stopSources(); }
-  playing = false;
-  if (reset) playOffset = loopOn ? loopStart : 0;
-  cancelAnimationFrame(raf);
-  $('playBtn').textContent = '▶'; $('playBtn').classList.remove('playing');
-  $('engineStatus').textContent = 'Engine: Idle';
-  updateLCD();
-  tracks.forEach(t => { const m = $(`s1m-${t.id}`); if (m) m.style.height = '0%'; });
-  const mm = $('s1m-master'); if (mm) mm.style.height = '0%';
-}
+    const EDUCATION = [
+      'Level 4, 5 & 6 Advanced Diploma in Professional Computer Engineering, Lilongwe Technical College / ABMA Education (2022–2024)',
+      'Malawi School Certificate of Education (MSCE), Sosten Gwengwe Foundation (2021)'
+    ];
 
-function readPeak(an) {
-  if (!an) return 0;
-  const arr = new Uint8Array(an.frequencyBinCount);
-  an.getByteTimeDomainData(arr);
-  let p = 0;
-  for (let i = 0; i < arr.length; i++) { const v = Math.abs((arr[i] - 128) / 128); if (v > p) p = v; }
-  return Math.min(100, p * 155);
-}
+    const REFEREES = [
+      { name: 'Mr. Sama Lubani', title: 'Senior Supervisor, iSON Xperience', contact: '+265 993 700 929 | samaluban@isonexperience.com' },
+      { name: 'Mr. Steven Mononga', title: 'Sales Supervisor, Airtel Malawi', contact: '+265 993 863 718' },
+      { name: 'Mr. Chikontha', title: 'Head of ICT Department, Lilongwe Technical College', contact: '+265 999 308 959 | williamschikontha@gmail.com' }
+    ];
 
-function tick() {
-  if (!playing) return;
-  playOffset = now() - playStart;
-  if (loopOn && playOffset >= loopEnd && loopEnd > loopStart + 0.1) {
-    stopPlayback(false); playOffset = loopStart; startPlayback(); return;
-  }
-  if (clickOn) {
-    const beatDur = 60 / bpm;
-    while (nextClickBeat * beatDur < playOffset + 0.08) {
-      const bt = nextClickBeat * beatDur;
-      if (bt >= playOffset) scheduleClick(now() + (bt - playOffset), nextClickBeat % 4 === 0);
-      nextClickBeat++;
+    let activeCat = 'all';
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 2400);
     }
-  }
-  updateLCD();
-  tracks.forEach(t => { const m = $(`s1m-${t.id}`); if (m) m.style.height = `${readPeak(t.analyser)}%`; });
-  const mm = $('s1m-master'); if (mm) mm.style.height = `${readPeak(masterAnalyser)}%`;
-  raf = requestAnimationFrame(tick);
-}
 
-function updateLCD() {
-  const m = Math.floor(playOffset / 60), s = Math.floor(playOffset % 60), cs = Math.floor((playOffset % 1) * 100);
-  $('lcdTime').textContent = `00:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
-  const beatDur = 60 / bpm, totalBeats = playOffset / beatDur;
-  const bar = Math.floor(totalBeats / 4) + 1, beat = Math.floor(totalBeats % 4) + 1, sub = Math.floor((totalBeats % 1) * 4) + 1;
-  $('lcdBars').textContent = `${bar}.${beat}.${sub}`;
-  $('playhead').style.left = `${HEAD_W + playOffset * pps()}px`;
-}
-
-async function importFiles(files, targetTrack = null, startAt = 0) {
-  ensureAudio();
-  for (const file of files) {
-    if (!file.type.startsWith('audio/')) continue;
-    try {
-      const buf = await audioCtx.decodeAudioData(await file.arrayBuffer());
-      saveUndo('Import audio');
-      const t = targetTrack || makeTrack(file.name.replace(/\.[^.]+$/, ''));
-      const ev = { id: uid(), name: file.name.replace(/\.[^.]+$/, ''), buffer: buf, start: startAt, offset: 0, duration: buf.duration, gain: 1, fadeIn: 0, fadeOut: 0, muted: false };
-      t.events.push(ev); selectedTrackId = t.id; selectedEventId = ev.id;
-      toast(`Imported ${file.name}`);
-    } catch { toast(`Could not decode ${file.name}`); }
-  }
-  render();
-}
-
-function loadDemoSong() {
-  ensureAudio(); audioCtx.resume();
-  saveUndo('Load Demo Song');
-  const sr = audioCtx.sampleRate, beat = 60 / bpm, lenSec = beat * 16;
-
-  const beatBuf = audioCtx.createBuffer(2, Math.floor(sr * lenSec), sr);
-  for (let ch = 0; ch < 2; ch++) {
-    const d = beatBuf.getChannelData(ch);
-    for (let i = 0; i < d.length; i++) {
-      const t = i / sr, bp = t % beat, hp = t % (beat / 2);
-      const kick = bp < 0.16 ? Math.sin(2 * Math.PI * (115 * Math.exp(-bp * 18) + 42) * bp) * Math.exp(-bp * 11) * 0.65 : 0;
-      const hat = (hp < 0.03 && Math.floor(t / (beat / 2)) % 2 === 1) ? (Math.random() * 2 - 1) * Math.exp(-hp * 65) * 0.16 : 0;
-      const pad = (Math.sin(2 * Math.PI * 220 * t) + Math.sin(2 * Math.PI * 261.63 * t) + Math.sin(2 * Math.PI * 329.63 * t)) * 0.08;
-      d[i] = Math.max(-0.95, Math.min(0.95, kick + hat + pad));
+    function renderGrid() {
+      const grid = document.getElementById('projectGrid');
+      grid.innerHTML = '';
+      CAPABILITIES.filter(p => activeCat === 'all' || p.cat === activeCat).forEach(p => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="thumb">
+            <span class="thumb-tag">${p.cat.toUpperCase()}</span>
+            <svg width="340" height="130" viewBox="0 0 340 150" fill="none">
+              <path d="${p.shape}" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+            </svg>
+          </div>
+          <div class="card-body">
+            <div class="card-top"><h3>${p.title}</h3><span>${p.year}</span></div>
+            <p>${p.summary}</p>
+            <div class="card-footer">
+              <div class="tags">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+              ${p.url ? `<a class="live-link" href="${p.url}" target="_blank" rel="noopener noreferrer">Visit Live ↗</a>` : ''}
+            </div>
+          </div>`;
+        card.onclick = e => {
+          if (e.target.closest('.live-link')) return;
+          openModal(p);
+        };
+        grid.appendChild(card);
+      });
     }
-  }
 
-  const voxBuf = audioCtx.createBuffer(1, Math.floor(sr * lenSec), sr);
-  const vd = voxBuf.getChannelData(0);
-  const scale = [440, 523.25, 587.33, 523.25, 440, 392, 440, 523.25];
-  for (let i = 0; i < vd.length; i++) {
-    const t = i / sr, step = Math.floor(t / (beat * 2)), lt = t % (beat * 2);
-    const f = scale[step % scale.length];
-    const env = lt < beat * 1.45 ? Math.sin(Math.PI * Math.min(1, lt / 0.05)) * Math.exp(-lt * 0.65) : 0;
-    const vib = Math.sin(2 * Math.PI * 5 * t) * 4;
-    vd[i] = (Math.sin(2 * Math.PI * (f + vib) * t) * 0.48 + Math.sin(2 * Math.PI * (f * 2) * t) * 0.16) * env;
-  }
+    function openModal(p) {
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalCat').textContent = `${p.cat.toUpperCase()} · ${p.year}`;
+      document.getElementById('modalDesc').textContent = p.detail;
+      document.getElementById('modalTags').innerHTML = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+      const urlBtn = document.getElementById('modalUrl');
+      if (p.url) { urlBtn.href = p.url; urlBtn.style.display = 'inline-flex'; }
+      else { urlBtn.style.display = 'none'; }
+      document.getElementById('modalBackdrop').classList.add('open');
+    }
 
-  tracks[0].events = [{ id: uid(), name: 'Lead Vocal Take 1', buffer: voxBuf, start: 0, offset: 0, duration: lenSec, gain: 1, fadeIn: 0.04, fadeOut: 0.15, muted: false }];
-  (tracks[3] || tracks[1]).events = [{ id: uid(), name: 'Instrumental Beat 110', buffer: beatBuf, start: 0, offset: 0, duration: lenSec, gain: 0.85, fadeIn: 0, fadeOut: 0.1, muted: false }];
-  selectedTrackId = tracks[0].id; selectedEventId = tracks[0].events[0].id;
-  render(); toast('Loaded Demo Song — press Space to play or edit events!');
-}
-
-// UI Bindings
-$('toggleInspector').onclick = e => { $('mainWorkspace').classList.toggle('hide-inspector'); e.target.classList.toggle('active'); };
-$('toggleBrowser').onclick = e => { $('mainWorkspace').classList.toggle('hide-browser'); e.target.classList.toggle('active'); };
-$('toggleMix').onclick = e => { $('shell').classList.toggle('hide-mix'); e.target.classList.toggle('active'); };
-
-document.querySelectorAll('#toolGroup .tool-btn').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('#toolGroup .tool-btn').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); activeTool = b.dataset.tool; $('sliceLine').style.display = 'none';
-  };
-});
-
-document.querySelectorAll('#browserTabs button').forEach(b => {
-  b.onclick = () => {
-    document.querySelectorAll('#browserTabs button').forEach(x => x.classList.remove('active'));
-    b.classList.add('active'); browserTab = b.dataset.tab; renderBrowser();
-  };
-});
-
-$('ruler').addEventListener('mousedown', e => {
-  const rect = $('ruler').getBoundingClientRect();
-  playOffset = snapSec((e.clientX - rect.left) / pps(), e.shiftKey);
-  updateLCD();
-  if (playing) { stopPlayback(false); startPlayback(); }
-});
-
-$('snapBtn').onclick = e => { snapOn = !snapOn; e.target.classList.toggle('active', snapOn); e.target.textContent = snapOn ? 'Snap: On' : 'Snap: Off'; };
-$('gridSelect').onchange = e => { gridMode = e.target.value; };
-$('playBtn').onclick = () => playing ? stopPlayback(false) : startPlayback();
-$('stopBtn').onclick = () => stopPlayback(true);
-$('rtzBtn').onclick = () => stopPlayback(true);
-$('loopBtn').onclick = e => { loopOn = !loopOn; e.target.classList.toggle('active', loopOn); renderRuler(); };
-$('clickBtn').onclick = e => { clickOn = !clickOn; e.target.classList.toggle('active', clickOn); };
-$('bpmInput').onchange = e => { bpm = Math.max(50, Math.min(220, +e.target.value || 110)); loopEnd = (60 / bpm) * 16; render(); };
-
-$('loadDemoBtn').onclick = loadDemoSong;
-$('importBtn').onclick = () => $('fileInput').click();
-$('fileInput').onchange = e => importFiles(e.target.files);
-$('addTrackBtn').onclick = () => { makeTrack(`Audio ${tracks.length + 1}`); render(); toast('Track added'); };
-
-$('splitCursorBtn').onclick = () => { const s = findEvt(selectedEventId); if (!s) return toast('Select an event first'); splitEventAt(s.track, s.evt, playOffset); };
-$('dupEventBtn').onclick = () => { const s = findEvt(selectedEventId); if (!s) return toast('Select an event first'); saveUndo('Duplicate'); const c = { ...s.evt, id: uid(), start: s.evt.start + s.evt.duration }; s.track.events.push(c); selectedEventId = c.id; render(); };
-$('normEventBtn').onclick = () => {
-  const s = findEvt(selectedEventId); if (!s || !s.evt.buffer) return toast('Select an event first');
-  let pk = 0; const b = s.evt.buffer;
-  for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); }
-  if (!pk) return; saveUndo('Normalize');
-  const out = audioCtx.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
-  for (let c = 0; c < out.numberOfChannels; c++) { const src = b.getChannelData(c), dst = out.getChannelData(c); for (let i = 0; i < src.length; i++) dst[i] = src[i] * (0.98 / pk); }
-  s.evt.buffer = out; render(); toast('Normalized to -0.2 dBFS');
-};
-$('revEventBtn').onclick = () => {
-  const s = findEvt(selectedEventId); if (!s || !s.evt.buffer) return toast('Select an event first');
-  saveUndo('Reverse'); const b = s.evt.buffer;
-  const out = audioCtx.createBuffer(b.numberOfChannels, b.length, b.sampleRate);
-  for (let c = 0; c < out.numberOfChannels; c++) { const src = b.getChannelData(c), dst = out.getChannelData(c); for (let i = 0; i < src.length; i++) dst[i] = src[src.length - 1 - i]; }
-  s.evt.buffer = out; render(); toast('Event reversed');
-};
-$('undoBtn').onclick = undo;
-
-$('inspVol').oninput = e => { const t = selTrack(); if (t) { t.gain = +e.target.value; applyMix(); renderInspector(); renderMixConsole(); } };
-$('inspPan').oninput = e => { const t = selTrack(); if (t) { t.pan = +e.target.value; t.panNode.pan.setTargetAtTime(t.pan, now(), 0.015); renderInspector(); } };
-['hp', 'eq', 'comp', 'deess', 'sat'].forEach(k => {
-  $('fx-' + k).onchange = e => { const t = selTrack(); if (t) { t.fx[k] = e.target.checked; syncTrackFX(t); renderInspector(); renderBrowser(); } };
-});
-$('sendRev').oninput = e => { const t = selTrack(); if (t) { t.sendRev = +e.target.value; syncTrackFX(t); renderInspector(); } };
-$('sendDel').oninput = e => { const t = selTrack(); if (t) { t.sendDel = +e.target.value; syncTrackFX(t); renderInspector(); } };
-
-$('evtGain').oninput = e => { const s = findEvt(selectedEventId); if (s) { s.evt.gain = +e.target.value; renderInspector(); renderTracks(); } };
-$('evtFadeIn').oninput = e => { const s = findEvt(selectedEventId); if (s) { s.evt.fadeIn = Math.min(s.evt.duration - s.evt.fadeOut, +e.target.value); renderInspector(); renderTracks(); } };
-$('evtFadeOut').oninput = e => { const s = findEvt(selectedEventId); if (s) { s.evt.fadeOut = Math.min(s.evt.duration - s.evt.fadeIn, +e.target.value); renderInspector(); renderTracks(); } };
-
-$('zoomInBtn').onclick = () => { zoom = Math.min(4, zoom * 1.25); $('zoomLabel').textContent = `${Math.round(zoom * 100)}%`; render(); updateLCD(); };
-$('zoomOutBtn').onclick = () => { zoom = Math.max(0.25, zoom / 1.25); $('zoomLabel').textContent = `${Math.round(zoom * 100)}%`; render(); updateLCD(); };
-$('fitBtn').onclick = () => { zoom = 1; $('zoomLabel').textContent = '100%'; render(); updateLCD(); };
-
-$('recBtn').onclick = async () => {
-  ensureAudio(); await audioCtx.resume();
-  if (recorder && recorder.state === 'recording') { recorder.stop(); stopPlayback(false); return; }
-  try {
-    recordStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    const t = tracks.find(x => x.id === armedTrackId) || selTrack();
-    recStart = playOffset;
-    const src = audioCtx.createMediaStreamSource(recordStream), dst = audioCtx.createMediaStreamDestination();
-    src.connect(dst); recorder = new MediaRecorder(dst.stream); recChunks = [];
-    recorder.ondataavailable = e => { if (e.data.size) recChunks.push(e.data); };
-    recorder.onstop = async () => {
-      const blob = new Blob(recChunks, { type: recorder.mimeType || 'audio/webm' });
-      const buf = await audioCtx.decodeAudioData(await blob.arrayBuffer());
-      saveUndo('Record vocal');
-      const ev = { id: uid(), name: `Vocal Take ${t.events.length + 1}`, buffer: buf, start: recStart, offset: 0, duration: buf.duration, gain: 1, fadeIn: 0.02, fadeOut: 0.05, muted: false };
-      t.events.push(ev); selectedTrackId = t.id; selectedEventId = ev.id;
-      src.disconnect(); recordStream.getTracks().forEach(x => x.stop()); recordStream = null;
-      $('recBtn').classList.remove('recording'); render(); toast('Recorded vocal take');
+    document.getElementById('closeModal').onclick = () => document.getElementById('modalBackdrop').classList.remove('open');
+    document.getElementById('modalBackdrop').onclick = e => {
+      if (e.target === document.getElementById('modalBackdrop')) document.getElementById('modalBackdrop').classList.remove('open');
     };
-    recorder.start(); startPlayback(); $('recBtn').classList.add('recording'); $('engineStatus').textContent = 'Engine: Recording';
-  } catch { toast('Microphone unavailable'); }
-};
 
-$('saveJsonBtn').onclick = () => {
-  const data = { song: 'Vocal Production', bpm, tracks: tracks.map(t => ({ name: t.name, gain: t.gain, pan: t.pan, fx: t.fx, sendRev: t.sendRev, sendDel: t.sendDel, events: t.events.map(e => ({ name: e.name, start: e.start, offset: e.offset, duration: e.duration, gain: e.gain, fadeIn: e.fadeIn, fadeOut: e.fadeOut })) })) };
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })); a.download = 'studio-one-song.json'; a.click(); URL.revokeObjectURL(a.href);
-  toast('Saved Studio One song JSON');
-};
-
-$('bounceBtn').onclick = async () => {
-  const all = tracks.flatMap(t => t.events.filter(e => !e.muted));
-  if (!all.length) return toast('Load demo song, import audio, or record first');
-  toast('Bouncing Studio One mixdown…');
-  const sr = 48000, maxDur = Math.max(...all.map(e => e.start + e.duration));
-  const off = new OfflineAudioContext(2, Math.ceil(maxDur * sr), sr);
-  const om = off.createGain(), ol = off.createDynamicsCompressor();
-  ol.threshold.value = -1; ol.ratio.value = 20; om.connect(ol); ol.connect(off.destination);
-  const oir = makeReverbIR(off), anySolo = tracks.some(t => t.solo);
-
-  tracks.forEach(t => {
-    if (t.mute || (anySolo && !t.solo)) return;
-    const evts = t.events.filter(e => !e.muted && e.buffer);
-    if (!evts.length) return;
-    const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = t.fx.hp ? 85 : 10;
-    const eq = off.createBiquadFilter(); eq.type = 'peaking'; eq.frequency.value = 3200; eq.Q.value = 0.9; eq.gain.value = t.fx.eq ? 3.5 : 0;
-    const de = off.createBiquadFilter(); de.type = 'peaking'; de.frequency.value = 6500; de.Q.value = 2.6; de.gain.value = t.fx.deess ? -4.5 : 0;
-    const sat = off.createWaveShaper(); sat.curve = makeSatCurve(t.fx.sat ? 18 : 0);
-    const cp = off.createDynamicsCompressor(); cp.threshold.value = t.fx.comp ? -18 : 0; cp.ratio.value = t.fx.comp ? 4 : 1;
-    const dry = off.createGain(); dry.gain.value = 1;
-    const rev = off.createConvolver(); rev.buffer = oir; const rg = off.createGain(); rg.gain.value = t.sendRev;
-    const del = off.createDelay(1.0); del.delayTime.value = (60 / bpm) * 0.5; const dg = off.createGain(); dg.gain.value = t.sendDel;
-    const pan = off.createStereoPanner(); pan.pan.value = t.pan;
-    const tg = off.createGain(); tg.gain.value = t.gain;
-
-    hp.connect(eq); eq.connect(de); de.connect(sat); sat.connect(cp);
-    cp.connect(dry); dry.connect(pan); cp.connect(rev); rev.connect(rg); rg.connect(pan); cp.connect(del); del.connect(dg); dg.connect(pan);
-    pan.connect(tg); tg.connect(om);
-
-    evts.forEach(ev => {
-      const s = off.createBufferSource(); s.buffer = ev.buffer;
-      const eg = off.createGain(); eg.gain.setValueAtTime(ev.gain, ev.start);
-      if (ev.fadeIn > 0.005) { eg.gain.setValueAtTime(0.0001, ev.start); eg.gain.linearRampToValueAtTime(ev.gain, ev.start + ev.fadeIn); }
-      if (ev.fadeOut > 0.005) { eg.gain.setValueAtTime(ev.gain, ev.start + ev.duration - ev.fadeOut); eg.gain.linearRampToValueAtTime(0.0001, ev.start + ev.duration); }
-      s.connect(eg); eg.connect(hp); s.start(ev.start, ev.offset, ev.duration);
+    document.querySelectorAll('#filterGroup .filter-btn').forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll('#filterGroup .filter-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        activeCat = b.dataset.cat;
+        renderGrid();
+      };
     });
-  });
 
-  const rendered = await off.startRendering();
-  const ch = rendered.numberOfChannels, len = rendered.length, blk = ch * 2, arr = new ArrayBuffer(44 + len * blk), v = new DataView(arr);
-  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, 'RIFF'); v.setUint32(4, 36 + len * blk, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, rendered.sampleRate, true);
-  v.setUint32(28, rendered.sampleRate * blk, true); v.setUint16(32, blk, true); v.setUint16(34, 16, true);
-  w(36, 'data'); v.setUint32(40, len * blk, true);
-  let p = 44;
-  for (let i = 0; i < len; i++) for (let c = 0; c < ch; c++) {
-    const x = Math.max(-1, Math.min(1, rendered.getChannelData(c)[i]));
-    v.setInt16(p, x < 0 ? x * 32768 : x * 32767, true); p += 2;
-  }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([arr], { type: 'audio/wav' })); a.download = 'Studio-One-Mixdown.wav'; a.click(); URL.revokeObjectURL(a.href);
-  toast('Exported Studio-One-Mixdown.wav!');
-};
+    document.getElementById('themeSelect').onchange = e => document.body.setAttribute('data-theme', e.target.value);
 
-window.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  if (e.code === 'Space') { e.preventDefault(); playing ? stopPlayback(false) : startPlayback(); }
-  if (e.key === '1') document.querySelector('[data-tool="arrow"]').click();
-  if (e.key === '2') document.querySelector('[data-tool="range"]').click();
-  if (e.key === '3') document.querySelector('[data-tool="split"]').click();
-  if (e.key === '4') document.querySelector('[data-tool="eraser"]').click();
-  if (e.key === '5') document.querySelector('[data-tool="paint"]').click();
-  if (e.key === '6') document.querySelector('[data-tool="mute"]').click();
-  if (e.key.toLowerCase() === 'n') $('snapBtn').click();
-  if (e.key.toLowerCase() === 'd' && !e.ctrlKey) $('dupEventBtn').click();
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
-  if (e.key === 'Delete' || e.key === 'Backspace') {
-    const s = findEvt(selectedEventId);
-    if (s) { saveUndo('Delete event'); s.track.events = s.track.events.filter(x => x.id !== s.evt.id); selectedEventId = null; render(); toast('Event deleted'); }
-  }
-});
+    const drawer = document.getElementById('drawerBackdrop');
+    document.getElementById('editBtn').onclick = () => drawer.classList.add('open');
+    document.getElementById('closeDrawer').onclick = () => drawer.classList.remove('open');
+    drawer.onclick = e => { if (e.target === drawer) drawer.classList.remove('open'); };
 
-seedSong();
-render();
-updateLCD();
-</script>
+    function getProfileData() {
+      return {
+        name: document.getElementById('inName').value.trim(),
+        role: document.getElementById('inRole').value.trim(),
+        headline: document.getElementById('inHeadline').value.trim(),
+        bio: document.getElementById('inBio').value.trim(),
+        location: document.getElementById('inLocation').value.trim(),
+        phone1: document.getElementById('inPhone').value.trim(),
+        phone2: document.getElementById('inPhone2').value.trim(),
+        email: document.getElementById('inEmail').value.trim()
+      };
+    }
+
+    function syncProfile() {
+      const d = getProfileData();
+      document.getElementById('navName').textContent = d.name;
+      document.getElementById('footerName').textContent = d.name;
+      document.getElementById('heroRole').textContent = d.role;
+      document.getElementById('heroHeadline').textContent = d.headline;
+      document.getElementById('heroBio').textContent = d.bio;
+      document.getElementById('metaLocation').textContent = d.location;
+      document.getElementById('contactLoc').textContent = d.location;
+      document.getElementById('contactPhoneText').textContent = d.phone1;
+      document.getElementById('contactPhone2Text').textContent = d.phone2;
+      document.getElementById('contactEmailText').textContent = d.email;
+      document.getElementById('mailtoBtn').href = `mailto:${d.email}`;
+    }
+
+    ['inName', 'inRole', 'inHeadline', 'inBio', 'inLocation', 'inPhone', 'inPhone2', 'inEmail'].forEach(id => {
+      document.getElementById(id).addEventListener('input', syncProfile);
+    });
+
+    function copyText(val, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => toast(`Copied ${label}: ${val}`)).catch(() => toast(val));
+      } else toast(val);
+    }
+    document.getElementById('copyEmailBtn').onclick = () => copyText(getProfileData().email, 'Email');
+    document.getElementById('copyPhoneBtn').onclick = () => copyText(getProfileData().phone1, 'Phone');
+
+    document.getElementById('downloadHtmlBtn').onclick = () => {
+      drawer.classList.remove('open');
+      downloadBlob(new Blob(['<!doctype html>\n' + document.documentElement.outerHTML], { type: 'text/html' }), 'joseph-kampenya-portfolio.html');
+      toast('Downloaded full portfolio site (.html)');
+    };
+
+    // Export Modal Logic
+    const exportBackdrop = document.getElementById('exportBackdrop');
+    document.getElementById('openExportBtn').onclick = () => exportBackdrop.classList.add('open');
+    document.getElementById('openExportHero').onclick = () => exportBackdrop.classList.add('open');
+    document.getElementById('closeExport').onclick = () => exportBackdrop.classList.remove('open');
+    exportBackdrop.onclick = e => { if (e.target === exportBackdrop) exportBackdrop.classList.remove('open'); };
+
+    document.getElementById('toggleAllExport').onclick = () => {
+      const boxes = [...document.querySelectorAll('#exportChecks input')];
+      const allChecked = boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = !allChecked; });
+    };
+
+    function getSelectedSections() {
+      const set = new Set();
+      document.querySelectorAll('#exportChecks input:checked').forEach(b => set.add(b.value));
+      return set;
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function buildStructuredExport(sel) {
+      const p = getProfileData();
+      const out = {};
+      if (sel.has('header')) out.header = { name: p.name, role: p.role, location: p.location, phones: [p.phone1, p.phone2].filter(Boolean), email: p.email };
+      if (sel.has('profile')) out.profile = p.bio;
+      if (sel.has('kwacha')) out.kwachaCuban = CAPABILITIES[0];
+      if (sel.has('capabilities')) out.capabilities = CAPABILITIES.slice(1);
+      if (sel.has('experience')) out.experience = EXPERIENCE;
+      if (sel.has('skills')) out.skills = SKILLS;
+      if (sel.has('education')) out.education = EDUCATION;
+      if (sel.has('referees')) out.referees = REFEREES;
+      return out;
+    }
+
+    // 1. Plain Text / Markdown Builders
+    function buildTextDoc(sel, isMd) {
+      const p = getProfileData();
+      const h1 = t => isMd ? `# ${t}` : t.toUpperCase();
+      const h2 = t => isMd ? `\n## ${t}` : `\n${t.toUpperCase()}\n${'-'.repeat(t.length)}`;
+      const b = t => isMd ? `- ${t}` : `• ${t}`;
+      const lines = [];
+
+      if (sel.has('header')) {
+        lines.push(h1(p.name));
+        lines.push(p.role);
+        lines.push(`${p.location} | ${p.phone1}${p.phone2 ? ' / ' + p.phone2 : ''} | ${p.email}`);
+      }
+      if (sel.has('profile')) {
+        lines.push(h2('Professional Profile'));
+        lines.push(p.bio);
+      }
+      if (sel.has('kwacha')) {
+        const kw = CAPABILITIES[0];
+        lines.push(h2('Featured Web Project: Kwacha Cuban'));
+        lines.push(isMd ? `**Live URL:** ${kw.url}` : `Live URL: ${kw.url}`);
+        lines.push(kw.detail);
+      }
+      if (sel.has('capabilities')) {
+        lines.push(h2('ICT Capabilities'));
+        CAPABILITIES.slice(1).forEach(c => lines.push(b(`${c.title} (${c.year}): ${c.summary}`)));
+      }
+      if (sel.has('experience')) {
+        lines.push(h2('Professional Experience'));
+        EXPERIENCE.forEach(e => {
+          lines.push(isMd ? `\n### ${e.role} — ${e.org} (${e.period})` : `\n${e.role} | ${e.org} (${e.period})`);
+          e.bullets.forEach(x => lines.push(b(x)));
+        });
+      }
+      if (sel.has('skills')) {
+        lines.push(h2('Core Skills'));
+        SKILLS.forEach(s => lines.push(b(s)));
+      }
+      if (sel.has('education')) {
+        lines.push(h2('Education'));
+        EDUCATION.forEach(ed => lines.push(b(ed)));
+      }
+      if (sel.has('referees')) {
+        lines.push(h2('Referees'));
+        REFEREES.forEach(r => lines.push(b(`${r.name} — ${r.title} (${r.contact})`)));
+      }
+      return lines.join('\n').trim() + '\n';
+    }
+
+    // 2. Clean HTML Document Builder
+    function buildHtmlDoc(sel) {
+      const p = getProfileData();
+      const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      let body = '';
+      if (sel.has('header')) {
+        body += `<h1>${esc(p.name)}</h1><p class="sub"><strong>${esc(p.role)}</strong><br>${esc(p.location)} · ${esc(p.phone1)}${p.phone2 ? ' / ' + esc(p.phone2) : ''} · ${esc(p.email)}</p>`;
+      }
+      if (sel.has('profile')) body += `<h2>Professional Profile</h2><p>${esc(p.bio)}</p>`;
+      if (sel.has('kwacha')) {
+        const kw = CAPABILITIES[0];
+        body += `<h2>Featured Web Project: ${esc(kw.title)}</h2><p><a href="${esc(kw.url)}">${esc(kw.url)}</a></p><p>${esc(kw.detail)}</p>`;
+      }
+      if (sel.has('capabilities')) {
+        body += `<h2>ICT Capabilities</h2><ul>${CAPABILITIES.slice(1).map(c => `<li><strong>${esc(c.title)}</strong> (${esc(c.year)}): ${esc(c.summary)}</li>`).join('')}</ul>`;
+      }
+      if (sel.has('experience')) {
+        body += `<h2>Professional Experience</h2>` + EXPERIENCE.map(e => `<h3>${esc(e.role)} — ${esc(e.org)} <span>(${esc(e.period)})</span></h3><ul>${e.bullets.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join('');
+      }
+      if (sel.has('skills')) body += `<h2>Core Skills</h2><ul>${SKILLS.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`;
+      if (sel.has('education')) body += `<h2>Education</h2><ul>${EDUCATION.map(ed => `<li>${esc(ed)}</li>`).join('')}</ul>`;
+      if (sel.has('referees')) body += `<h2>Referees</h2><ul>${REFEREES.map(r => `<li><strong>${esc(r.name)}</strong> — ${esc(r.title)} (${esc(r.contact)})</li>`).join('')}</ul>`;
+
+      return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name)} — CV</title><style>body{font-family:Segoe UI,Arial,sans-serif;max-width:800px;margin:36px auto;padding:0 20px;color:#1b1f24;line-height:1.5}h1{margin:0 0 4px}h2{border-bottom:2px solid #1e4b85;padding-bottom:4px;margin-top:24px;color:#1e4b85;font-size:16px}h3{margin:12px 0 4px;font-size:14px}h3 span{font-weight:400;color:#555}ul{margin:4px 0 12px;padding-left:20px}.sub{color:#444;margin-top:0}</style></head><body>${body}</body></html>`;
+    }
+
+    // 3. Pure-JS Valid DOCX (OOXML inside uncompressed ZIP)
+    function crc32(bytes) {
+      let c = 0xFFFFFFFF;
+      for (let i = 0; i < bytes.length; i++) {
+        c ^= bytes[i];
+        for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (c & 1 ? 0xEDB88320 : 0);
+      }
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function makeZip(files) {
+      const enc = new TextEncoder();
+      const parts = [], central = [];
+      let offset = 0;
+      files.forEach(f => {
+        const nameB = enc.encode(f.name);
+        const dataB = enc.encode(f.content);
+        const crc = crc32(dataB);
+        const lh = new Uint8Array(30 + nameB.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true); lv.setUint32(18, dataB.length, true); lv.setUint32(22, dataB.length, true);
+        lv.setUint16(26, nameB.length, true);
+        lh.set(nameB, 30);
+        parts.push(lh, dataB);
+
+        const ch = new Uint8Array(46 + nameB.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+        cv.setUint32(16, crc, true); cv.setUint32(20, dataB.length, true); cv.setUint32(24, dataB.length, true);
+        cv.setUint16(28, nameB.length, true); cv.setUint32(42, offset, true);
+        ch.set(nameB, 46);
+        central.push(ch);
+        offset += lh.length + dataB.length;
+      });
+      const cdSize = central.reduce((a, b) => a + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+      ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+      return new Blob([...parts, ...central, eocd], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    }
+
+    function buildDocxBlob(sel) {
+      const p = getProfileData();
+      const xEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const para = (text, opts = {}) => {
+        const sz = (opts.size || 21);
+        const bold = opts.bold ? '<w:b/>' : '';
+        const color = opts.color ? `<w:color w:val="${opts.color}"/>` : '';
+        const sp = `<w:spacing w:before="${opts.before || 40}" w:after="${opts.after || 80}"/>`;
+        const bdr = opts.rule ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="3" w:color="1E4B85"/></w:pBdr>' : '';
+        return `<w:p><w:pPr>${sp}${bdr}</w:pPr><w:r><w:rPr>${bold}${color}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${xEsc(text)}</w:t></w:r></w:p>`;
+      };
+
+      let body = '';
+      if (sel.has('header')) {
+        body += para(p.name.toUpperCase(), { size: 34, bold: true, color: '1E4B85', after: 40 });
+        body += para(p.role, { size: 22, bold: true, after: 40 });
+        body += para(`${p.location}  |  ${p.phone1}${p.phone2 ? ' / ' + p.phone2 : ''}  |  ${p.email}`, { size: 19, color: '555555', after: 140 });
+      }
+      if (sel.has('profile')) {
+        body += para('PROFESSIONAL PROFILE', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
+        body += para(p.bio, { size: 20 });
+      }
+      if (sel.has('kwacha')) {
+        const kw = CAPABILITIES[0];
+        body += para('FEATURED WEB PROJECT: KWACHA CUBAN', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
+        body += para(`Live Site: ${kw.url}`, { size: 20, bold: true, after: 40 });
+        body += para(kw.detail, { size: 20 });
+      }
+      if (sel.has('capabilities')) {
+        body += para('ICT CAPABILITIES', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
+        CAPABILITIES.slice(1).forEach(c => { body += para(`• ${c.title} (${c.year}): ${c.summary}`, { size: 20, after: 50 }); });
+      }
+      if (sel.has('experience')) {
+        body += para('PROFESSIONAL EXPERIENCE', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
+        EXPERIENCE.forEach(e => {
+          body += para(`${e.role} — ${e.org} (${e.period})`, { size: 21, bold: true, before: 80, after: 40 });
+          e.bullets.forEach(b => { body += para(`• ${b}`, { size: 20, after: 40 }); });
+        });
+      }
+      if (sel.has('skills')) {
+        body += para('CORE SKILLS', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
+        SKILLS.forEach(s => { body += para(`• ${s}`, { size: 20, after: 40 }); });
+      }
+      if (sel.has('education')) {
+        body += para('EDUCATION', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
+        EDUCATION.forEach(ed => { body += para(`• ${ed}`, { size: 20, after: 40 }); });
+      }
+      if (sel.has('referees')) {
+        body += para('REFEREES', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
+        REFEREES.forEach(r => { body += para(`${r.name} — ${r.title} (${r.contact})`, { size: 20, after: 50 }); });
+      }
+
+      const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+      const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+      const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
+      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/></w:sectPr></w:body></w:document>`;
+
+      return makeZip([
+        { name: '[Content_Types].xml', content: contentTypes },
+        { name: '_rels/.rels', content: rels },
+        { name: 'word/_rels/document.xml.rels', content: docRels },
+        { name: 'word/document.xml', content: docXml }
+      ]);
+    }
+
+    // 4. Pure-JS Multi-Page Executive CV PDF 1.4 Writer (Helvetica / Helvetica-Bold)
+    function buildPdfBlob(sel) {
+      const p = getProfileData();
+      const clean = s => String(s)
+        .replace(/[\u2013\u2014]/g, '-')
+        .replace(/[\u2022]/g, '-')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)');
+
+      const PAGE_W = 595, PAGE_H = 842, ML = 48, MR = 547, CW = MR - ML;
+      const pages = [[]];
+      let y = 794;
+
+      const ensureSpace = (needed) => {
+        if (y - needed < 52) {
+          pages.push([]);
+          y = 794;
+        }
+      };
+
+      const drawText = (txt, x, yy, size = 10, bold = false, color = '0.13 0.16 0.20') => {
+        const font = bold ? 'F2' : 'F1';
+        pages[pages.length - 1].push(`BT /${font} ${size} Tf ${color} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${clean(txt)}) Tj ET`);
+      };
+
+      const drawRight = (txt, rightX, yy, size = 9.5, bold = false, color = '0.36 0.41 0.48') => {
+        const approxW = String(txt).length * size * 0.49;
+        drawText(txt, Math.max(ML, rightX - approxW), yy, size, bold, color);
+      };
+
+      const wrapBlock = (txt, x, maxWidthPt, size = 9.8, bold = false, lineH = 13.5, color = '0.18 0.21 0.26') => {
+        const maxChars = Math.floor(maxWidthPt / (size * 0.49));
+        const words = String(txt).split(/\s+/);
+        let line = '';
+        words.forEach(w => {
+          if ((line + ' ' + w).trim().length > maxChars) {
+            ensureSpace(lineH);
+            drawText(line.trim(), x, y, size, bold, color);
+            y -= lineH;
+            line = w;
+          } else {
+            line = (line + ' ' + w).trim();
+          }
+        });
+        if (line) {
+          ensureSpace(lineH);
+          drawText(line, x, y, size, bold, color);
+          y -= lineH;
+        }
+      };
+
+      const bulletItem = (txt, indent = ML + 4, textX = ML + 15, size = 9.6, lineH = 13) => {
+        ensureSpace(lineH);
+        drawText('-', indent, y, size, true, '0.12 0.29 0.52');
+        wrapBlock(txt, textX, MR - textX, size, false, lineH, '0.18 0.21 0.26');
+        y -= 1.5;
+      };
+
+      const secHead = (title) => {
+        y -= 7;
+        ensureSpace(46);
+        drawText(title, ML, y, 10.5, true, '0.12 0.29 0.52');
+        y -= 5;
+        pages[pages.length - 1].push(`0.12 0.29 0.52 RG 0.9 w ${ML} ${y.toFixed(1)} m ${MR} ${y.toFixed(1)} l S`);
+        y -= 14;
+      };
+
+      // Top Executive Header Card
+      if (sel.has('header')) {
+        const boxH = 74;
+        const boxY = y - boxH + 14;
+        pages[0].push(`0.95 0.96 0.98 rg ${ML - 8} ${boxY.toFixed(1)} ${CW + 16} ${boxH} re f`);
+        pages[0].push(`0.12 0.29 0.52 rg ${ML - 8} ${boxY.toFixed(1)} 4 ${boxH} re f`);
+        drawText(p.name.toUpperCase(), ML + 6, y - 4, 18, true, '0.10 0.20 0.36');
+        drawText(p.role, ML + 6, y - 22, 10.8, true, '0.16 0.38 0.62');
+        const contactLine = `${p.location}   |   ${p.phone1}${p.phone2 ? ' / ' + p.phone2 : ''}   |   ${p.email}`;
+        drawText(contactLine, ML + 6, y - 40, 9.2, false, '0.32 0.36 0.42');
+        y = boxY - 12;
+      }
+
+      if (sel.has('profile')) {
+        secHead('PROFESSIONAL PROFILE');
+        wrapBlock(p.bio, ML, CW, 9.8, false, 13.8, '0.18 0.21 0.26');
+        y -= 2;
+      }
+
+      if (sel.has('kwacha')) {
+        const kw = CAPABILITIES[0];
+        secHead('FEATURED WEB PROJECT');
+        ensureSpace(34);
+        drawText(kw.title, ML, y, 10.5, true, '0.10 0.14 0.20');
+        drawRight(kw.url, MR, y, 8.8, false, '0.16 0.38 0.62');
+        y -= 13;
+        wrapBlock(kw.detail, ML, CW, 9.6, false, 13.2, '0.18 0.21 0.26');
+        y -= 2;
+      }
+
+      if (sel.has('capabilities')) {
+        secHead('CORE ICT CAPABILITIES');
+        CAPABILITIES.slice(1).forEach(c => {
+          ensureSpace(24);
+          drawText(`${c.title} (${c.year})`, ML, y, 9.8, true, '0.12 0.16 0.22');
+          y -= 12.5;
+          wrapBlock(c.summary, ML + 10, CW - 10, 9.4, false, 12.8, '0.24 0.28 0.34');
+          y -= 2;
+        });
+      }
+
+      if (sel.has('experience')) {
+        secHead('PROFESSIONAL EXPERIENCE');
+        EXPERIENCE.forEach(e => {
+          ensureSpace(38);
+          drawText(e.role, ML, y, 10.3, true, '0.10 0.14 0.20');
+          drawRight(e.period, MR, y, 9.2, true, '0.16 0.38 0.62');
+          y -= 12.5;
+          drawText(e.org, ML, y, 9.4, false, '0.38 0.42 0.48');
+          y -= 13;
+          e.bullets.forEach(b => bulletItem(b));
+          y -= 4;
+        });
+      }
+
+      if (sel.has('skills')) {
+        secHead('CORE SKILLS');
+        SKILLS.forEach(sk => bulletItem(sk));
+      }
+
+      if (sel.has('education')) {
+        secHead('EDUCATION');
+        EDUCATION.forEach(ed => bulletItem(ed));
+      }
+
+      if (sel.has('referees')) {
+        secHead('REFEREES');
+        REFEREES.forEach(r => {
+          ensureSpace(26);
+          drawText(r.name, ML, y, 9.8, true, '0.10 0.14 0.20');
+          drawRight(r.contact, MR, y, 8.8, false, '0.16 0.38 0.62');
+          y -= 12;
+          drawText(r.title, ML, y, 9.2, false, '0.38 0.42 0.48');
+          y -= 14;
+        });
+      }
+
+      // Add subtle footer to every page
+      const totalPages = pages.length;
+      pages.forEach((cmds, idx) => {
+        cmds.push(`0.82 0.85 0.89 RG 0.5 w ${ML} 38 m ${MR} 38 l S`);
+        cmds.push(`BT /F1 8.5 Tf 0.45 0.48 0.54 rg ${ML} 25 Td (${clean(p.name)} - ${clean(p.role)}) Tj ET`);
+        const pgTxt = `Page ${idx + 1} of ${totalPages}`;
+        const px = MR - pgTxt.length * 8.5 * 0.49;
+        cmds.push(`BT /F1 8.5 Tf 0.45 0.48 0.54 rg ${px.toFixed(1)} 25 Td (${pgTxt}) Tj ET`);
+      });
+
+      const objs = [];
+      const addObj = s => { objs.push(s); return objs.length; };
+      const f1 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+      const f2 = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+      const pageIds = [];
+      const pagesId = addObj('');
+      pages.forEach(cmds => {
+        const stream = cmds.join('\n');
+        const cid = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+        const pid = addObj(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${PAGE_W} ${PAGE_H}] /Resources << /Font << /F1 ${f1} 0 R /F2 ${f2} 0 R >> >> /Contents ${cid} 0 R >>`);
+        pageIds.push(pid);
+      });
+      objs[pagesId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+      const catId = addObj(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
+
+      let pdf = '%PDF-1.4\n';
+      const offsets = [0];
+      objs.forEach((o, idx) => {
+        offsets.push(pdf.length);
+        pdf += `${idx + 1} 0 obj\n${o}\nendobj\n`;
+      });
+      const xrefPos = pdf.length;
+      pdf += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+      for (let i = 1; i <= objs.length; i++) pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+      pdf += `trailer\n<< /Size ${objs.length + 1} /Root ${catId} 0 R >>\nstartxref\n${xrefPos}\n%%EOF`;
+      return new Blob([pdf], { type: 'application/pdf' });
+    }
+
+    document.querySelectorAll('.fmt-btn').forEach(btn => {
+      btn.onclick = () => {
+        const sel = getSelectedSections();
+        if (!sel.size) { toast('Select at least one section to export'); return; }
+        const fmt = btn.dataset.fmt;
+        const base = 'Joseph_Kampenya_Portfolio';
+        if (fmt === 'docx') downloadBlob(buildDocxBlob(sel), `${base}.docx`);
+        else if (fmt === 'pdf') downloadBlob(buildPdfBlob(sel), `${base}.pdf`);
+        else if (fmt === 'md') downloadBlob(new Blob([buildTextDoc(sel, true)], { type: 'text/markdown' }), `${base}.md`);
+        else if (fmt === 'txt') downloadBlob(new Blob([buildTextDoc(sel, false)], { type: 'text/plain' }), `${base}.txt`);
+        else if (fmt === 'html') downloadBlob(new Blob([buildHtmlDoc(sel)], { type: 'text/html' }), `${base}.html`);
+        else if (fmt === 'json') downloadBlob(new Blob([JSON.stringify(buildStructuredExport(sel), null, 2)], { type: 'application/json' }), `${base}.json`);
+        toast(`Exported ${base}.${fmt}`);
+      };
+    });
+
+    renderGrid();
+  </script>
 </body>
 </html>
