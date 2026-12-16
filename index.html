@@ -15,6 +15,46 @@
       --accent: #38e2b8;
       --accent-ink: #071410;
     }
+    [data-theme="cobalt"] {
+      --bg: #0d111a;
+      --surface: #151b28;
+      --surface-2: #1c2434;
+      --border: #283349;
+      --text: #eef2f8;
+      --muted: #8fa0ba;
+      --accent: #4da6ff;
+      --accent-ink: #061220;
+    }
+    [data-theme="terracotta"] {
+      --bg: #141110;
+      --surface: #1e1917;
+      --surface-2: #27201e;
+      --border: #3a302c;
+      --text: #f5efe9;
+      --muted: #ab9a90;
+      --accent: #e07a5f;
+      --accent-ink: #1a0b07;
+    }
+    [data-theme="graphite"] {
+      --bg: #141619;
+      --surface: #1c1f24;
+      --surface-2: #24282f;
+      --border: #323741;
+      --text: #f2f4f7;
+      --muted: #98a0ad;
+      --accent: #e6b85c;
+      --accent-ink: #1a1406;
+    }
+    [data-theme="forest"] {
+      --bg: #0e1613;
+      --surface: #15211c;
+      --surface-2: #1c2c26;
+      --border: #293f37;
+      --text: #edf5f1;
+      --muted: #8ca89d;
+      --accent: #4fd1a5;
+      --accent-ink: #071711;
+    }
     [data-theme="editorial"] {
       --bg: #f6f4ef;
       --surface: #ffffff;
@@ -311,10 +351,14 @@
     </nav>
     <div class="nav-right">
       <select class="theme-select" id="themeSelect" aria-label="Theme">
-        <option value="obsidian">Obsidian</option>
-        <option value="editorial">Warm Editorial</option>
+        <option value="obsidian">Obsidian Mint</option>
+        <option value="cobalt">Midnight Cobalt</option>
+        <option value="terracotta">Charcoal Terracotta</option>
+        <option value="graphite">Studio Graphite Gold</option>
+        <option value="forest">Forest Emerald</option>
         <option value="slate">Nordic Slate</option>
         <option value="olive">Deep Olive</option>
+        <option value="editorial">Warm Editorial (Light)</option>
       </select>
       <button class="btn" id="editBtn" style="display:none">Edit Info</button>
       <button class="btn primary" id="openExportBtn">Export Doc / CV</button>
@@ -425,23 +469,7 @@
       <div class="sec-head" style="margin-bottom:18px">
         <div><small>References</small><h2>Referees</h2></div>
       </div>
-      <div class="ref-grid">
-        <div class="ref-card">
-          <b>Mr. Sama Lubani</b>
-          <small>Senior Supervisor, iSON Xperience</small>
-          <div class="ref-contact">+265 993 700 929<br>samaluban@isonexperience.com</div>
-        </div>
-        <div class="ref-card">
-          <b>Mr. Steven Mononga</b>
-          <small>Sales Supervisor, Airtel Malawi</small>
-          <div class="ref-contact">+265 993 863 718</div>
-        </div>
-        <div class="ref-card">
-          <b>Mr. Chikontha</b>
-          <small>Head of ICT Department, Lilongwe Technical College</small>
-          <div class="ref-contact">+265 999 308 959<br>williamschikontha@gmail.com</div>
-        </div>
-      </div>
+      <div class="ref-grid" id="refGrid"></div>
     </section>
 
     <section id="contact" style="border-bottom:none">
@@ -540,6 +568,11 @@
       <label class="field">Primary Phone<input id="inPhone" value="+265 994 026 866"></label>
       <label class="field">Secondary Phone<input id="inPhone2" value="+265 899 713 900"></label>
       <label class="field">Email<input id="inEmail" value="josephkampenya212@gmail.com"></label>
+      <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase">Referees</span>
+        <button class="btn" id="addRefBtn" style="padding:4px 9px;font-size:11px">＋ Add Referee</button>
+      </div>
+      <div id="refEditorList" style="display:flex;flex-direction:column;gap:10px"></div>
       <button class="btn primary" id="downloadHtmlBtn" style="margin-top:6px">Download Portfolio Site (.html)</button>
       <button class="btn" id="lockOwnerBtn" style="justify-content:center">Lock &amp; Hide Edit Button</button>
     </div>
@@ -696,7 +729,63 @@
         document.querySelectorAll('#filterGroup .filter-btn').forEach(x => x.classList.remove('active'));
         b.classList.add('active');
         activeCat = b.dataset.cat;
-        renderGrid();
+    
+    function escHtml(str) {
+      return String(str).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    function renderReferees() {
+      const grid = document.getElementById('refGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      REFEREES.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'ref-card';
+        card.innerHTML = `<b>${escHtml(r.name)}</b><small>${escHtml(r.title)}</small><div class="ref-contact">${escHtml(r.contact).replace(/\s*\|\s*/g, '<br>')}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderRefEditor() {
+      const list = document.getElementById('refEditorList');
+      if (!list) return;
+      list.innerHTML = '';
+      REFEREES.forEach((r, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700;color:var(--accent)">Referee ${idx + 1}</span>
+            <button class="btn" data-del="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
+          </div>
+          <label class="field">Name<input data-k="name" data-i="${idx}" value="${escHtml(r.name)}"></label>
+          <label class="field">Title / Org<input data-k="title" data-i="${idx}" value="${escHtml(r.title)}"></label>
+          <label class="field">Phone / Email<input data-k="contact" data-i="${idx}" value="${escHtml(r.contact)}"></label>
+        `;
+        box.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('input', e => {
+            REFEREES[+e.target.dataset.i][e.target.dataset.k] = e.target.value;
+            renderReferees();
+          });
+        });
+        box.querySelector('[data-del]').onclick = () => {
+          REFEREES.splice(idx, 1);
+          renderReferees();
+          renderRefEditor();
+        };
+        list.appendChild(box);
+      });
+    }
+
+    document.getElementById('addRefBtn').onclick = () => {
+      REFEREES.push({ name: 'New Referee', title: 'Role / Organization', contact: 'Phone | Email' });
+      renderReferees();
+      renderRefEditor();
+    };
+
+    renderGrid();
+    renderReferees();
+    renderRefEditor();
       };
     });
 
@@ -1479,7 +1568,63 @@
       };
     });
 
+
+    function escHtml(str) {
+      return String(str).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    }
+
+    function renderReferees() {
+      const grid = document.getElementById('refGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      REFEREES.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'ref-card';
+        card.innerHTML = `<b>${escHtml(r.name)}</b><small>${escHtml(r.title)}</small><div class="ref-contact">${escHtml(r.contact).replace(/\s*\|\s*/g, '<br>')}</div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderRefEditor() {
+      const list = document.getElementById('refEditorList');
+      if (!list) return;
+      list.innerHTML = '';
+      REFEREES.forEach((r, idx) => {
+        const box = document.createElement('div');
+        box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;font-weight:700;color:var(--accent)">Referee ${idx + 1}</span>
+            <button class="btn" data-del="${idx}" style="padding:2px 7px;font-size:10px">Remove</button>
+          </div>
+          <label class="field">Name<input data-k="name" data-i="${idx}" value="${escHtml(r.name)}"></label>
+          <label class="field">Title / Org<input data-k="title" data-i="${idx}" value="${escHtml(r.title)}"></label>
+          <label class="field">Phone / Email<input data-k="contact" data-i="${idx}" value="${escHtml(r.contact)}"></label>
+        `;
+        box.querySelectorAll('input').forEach(inp => {
+          inp.addEventListener('input', e => {
+            REFEREES[+e.target.dataset.i][e.target.dataset.k] = e.target.value;
+            renderReferees();
+          });
+        });
+        box.querySelector('[data-del]').onclick = () => {
+          REFEREES.splice(idx, 1);
+          renderReferees();
+          renderRefEditor();
+        };
+        list.appendChild(box);
+      });
+    }
+
+    document.getElementById('addRefBtn').onclick = () => {
+      REFEREES.push({ name: 'New Referee', title: 'Role / Organization', contact: 'Phone | Email' });
+      renderReferees();
+      renderRefEditor();
+    };
+
     renderGrid();
+    renderReferees();
+    renderRefEditor();
   </script>
 </body>
 </html>
