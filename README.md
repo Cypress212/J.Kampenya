@@ -5,7 +5,7 @@ Personal portfolio website and selective CV exporter for **Joseph Kampenya** (IC
 ## Highlights
 - **Featured Web Project:** [Kwacha Cuban](https://cypress212.github.io/KwachaCuban/) — Offline-first Malawian Kwacha (MK) budget and expense tracker
 - **Experience & Capabilities:** Technical Support Executive (iSON Xperience / Sun King), ICT Support & Internet Services Assistant (Wuya Internet Services), and Data & Technical Promoter (Airtel Malawi)
-- **Selective CV / Doc Exporter:** Choose which sections to include and download directly as `.docx`, `.pdf`, `.md`, `.html`, `.txt`, or `.json`
+- **Selective CV / Doc Exporter:** Choose which sections to include and download directly as `.docx`, `.pdf`, or `.pptx`
 - **4 Matte Themes:** Obsidian, Warm Editorial, Nordic Slate, and Deep Olive
 
 ## Deploy on GitHub Pages
@@ -21,3 +21,4 @@ Personal portfolio website and selective CV exporter for **Joseph Kampenya** (IC
 ## Included Documents
 - `docs/Joseph_Kampenya_Portfolio.pdf`
 - `docs/Joseph_Kampenya_Portfolio.docx`
+- `docs/Joseph_Kampenya_Portfolio.pptx`
