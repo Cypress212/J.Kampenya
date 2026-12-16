@@ -396,35 +396,35 @@
       100% { box-shadow: 0 0 0 0 transparent; }
     }
 
-    /* Absurd Spring-Physics 3D Scroll Reveals */
+    /* Crisp Spring-Physics 3D Scroll Reveals (No Blur) */
     .kinetic-reveal {
       opacity: 0;
-      transform: perspective(1000px) translateY(52px) rotateX(10deg) scale(0.93);
-      filter: blur(4px);
+      transform: perspective(1000px) translateY(56px) rotateX(11deg) scale(0.92);
       transition:
-        opacity .72s cubic-bezier(.16, 1, .3, 1),
-        transform .88s cubic-bezier(.22, 1.32, .36, 1),
-        filter .6s ease-out,
-        border-color .2s ease,
-        box-shadow .25s ease;
-      will-change: transform, opacity, filter;
+        opacity .68s cubic-bezier(.16, 1, .3, 1),
+        transform .88s cubic-bezier(.22, 1.34, .36, 1),
+        border-color .25s ease,
+        box-shadow .45s ease;
+      will-change: transform, opacity;
     }
     .kinetic-reveal.from-left {
-      transform: perspective(1000px) translateX(-48px) rotateY(8deg) scale(0.95);
+      transform: perspective(1000px) translateX(-52px) rotateY(9deg) scale(0.94);
     }
     .kinetic-reveal.from-right {
-      transform: perspective(1000px) translateX(48px) rotateY(-8deg) scale(0.95);
+      transform: perspective(1000px) translateX(52px) rotateY(-9deg) scale(0.94);
     }
     .kinetic-reveal.in-view {
       opacity: 1;
       transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
-      filter: blur(0);
+    }
+    .exp-pillar.in-view, .timeline-item.in-view, .card.in-view, .ref-card.in-view {
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
     }
     .exp-pillar, .card {
       transform-style: preserve-3d;
     }
     @media (prefers-reduced-motion: reduce) {
-      .kinetic-reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .kinetic-reveal { opacity: 1; transform: none; transition: none; }
       .timeline-item.in-view .timeline-dot { animation: none; }
     }
 
@@ -1936,13 +1936,14 @@
     function renderExperience() {
       const list = document.getElementById('expList');
       if (!list) return;
-      list.innerHTML = '';
+      list.innerHTML = '<div class="timeline-progress" id="timelineProgress"></div>';
       EXPERIENCE.forEach(e => {
         const card = document.createElement('article');
-        card.className = 'exp-card reveal';
+        card.className = 'timeline-item';
         card.innerHTML = `
-          <div class="exp-top"><h3>${escHtml(e.role)}</h3><span>${escHtml(e.period)}</span></div>
-          <div class="exp-org">${escHtml(e.org)}</div>
+          <span class="timeline-dot" aria-hidden="true"></span>
+          <div class="timeline-head"><h3>${escHtml(e.role)}</h3><span class="timeline-date">${escHtml(e.period)}</span></div>
+          <div class="timeline-org">${escHtml(e.org)}</div>
           <ul>${e.bullets.map(b => `<li>${escHtml(b)}</li>`).join('')}</ul>`;
         list.appendChild(card);
       });
@@ -2009,11 +2010,95 @@ ${msg}`);
       });
     }
 
+    let kineticObserver = null;
+    function setupKineticScroll() {
+      const targets = document.querySelectorAll('.exp-pillar, .timeline-item, .edu-box, .card, .ref-card, .sec-title, .sec-head, .contact-intro, .contact-form');
+      targets.forEach((el, i) => {
+        if (!el.classList.contains('kinetic-reveal')) {
+          el.classList.add('kinetic-reveal');
+          if (el.classList.contains('timeline-item')) {
+            el.classList.add(i % 2 === 0 ? 'from-left' : 'from-right');
+          }
+        }
+      });
+
+      if (!('IntersectionObserver' in window)) {
+        targets.forEach(el => el.classList.add('in-view'));
+        return;
+      }
+      if (kineticObserver) kineticObserver.disconnect();
+      kineticObserver = new IntersectionObserver(entries => {
+        let batchIdx = 0;
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.style.transitionDelay = Math.min(batchIdx * 80, 320) + 'ms';
+            entry.target.classList.add('in-view');
+            batchIdx++;
+          } else {
+            entry.target.style.transitionDelay = '0ms';
+            entry.target.classList.remove('in-view');
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -20px 0px' });
+
+      targets.forEach(el => kineticObserver.observe(el));
+
+      // Interactive 3D tilt on hover for Expertise & Project cards
+      document.querySelectorAll('.exp-pillar, .card').forEach(card => {
+        if (card.dataset.tiltBound) return;
+        card.dataset.tiltBound = '1';
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transitionDelay = '0ms';
+          card.style.transform = `perspective(900px) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg) translateY(-6px) scale(1.02)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    function onKineticScroll() {
+      const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      const doc = document.documentElement;
+      const max = Math.max(doc.scrollHeight - doc.clientHeight, 1);
+      const bar = document.getElementById('scrollProgress');
+      if (bar) bar.style.width = ((y / max) * 100).toFixed(2) + '%';
+
+      const avatar = document.querySelector('.avatar-ring');
+      if (avatar && y < 600) {
+        avatar.style.transform = `translateY(${(y * 0.16).toFixed(1)}px) rotate(${(y * 0.06).toFixed(1)}deg) scale(${(1 - y * 0.0002).toFixed(3)})`;
+      }
+
+      const tlWrap = document.getElementById('expList');
+      const tlBar = document.getElementById('timelineProgress');
+      if (tlWrap && tlBar) {
+        const rect = tlWrap.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const pct = Math.max(0, Math.min(1, (vh * 0.68 - rect.top) / Math.max(rect.height, 1)));
+        tlBar.style.height = (pct * 100).toFixed(1) + '%';
+      }
+    }
+
+    window.addEventListener('scroll', () => requestAnimationFrame(onKineticScroll), { passive: true });
+    document.addEventListener('scroll', () => requestAnimationFrame(onKineticScroll), { passive: true });
+
+    const _origRenderGrid = renderGrid;
+    renderGrid = function() { _origRenderGrid(); setupKineticScroll(); };
+    const _origRenderExp = renderExperience;
+    renderExperience = function() { _origRenderExp(); setupKineticScroll(); onKineticScroll(); };
+    const _origRenderRef = renderReferees;
+    renderReferees = function() { _origRenderRef(); setupKineticScroll(); };
+
     renderGrid();
     renderExperience();
     renderExpEditor();
     renderReferees();
     renderRefEditor();
+    setupKineticScroll();
+    onKineticScroll();
   </script>
 </body>
 </html>
