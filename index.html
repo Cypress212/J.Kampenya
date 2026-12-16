@@ -374,6 +374,60 @@
     }
     .toast.show { opacity: 1; transform: translateY(0); }
 
+    /* Kinetic Scroll Progress & Timeline Spine */
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+      background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff));
+      box-shadow: 0 0 14px var(--accent);
+      z-index: 100; transition: width .06s linear;
+    }
+    .timeline-progress {
+      position: absolute; left: -2px; top: 0; width: 2px; height: 0%;
+      background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #fff));
+      box-shadow: 0 0 12px var(--accent);
+      pointer-events: none; transition: height .12s ease-out;
+    }
+    .timeline-item.in-view .timeline-dot {
+      animation: dotPulse 1.8s ease-out infinite;
+    }
+    @keyframes dotPulse {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 65%, transparent); }
+      70% { box-shadow: 0 0 0 10px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+
+    /* Absurd Spring-Physics 3D Scroll Reveals */
+    .kinetic-reveal {
+      opacity: 0;
+      transform: perspective(1000px) translateY(52px) rotateX(10deg) scale(0.93);
+      filter: blur(4px);
+      transition:
+        opacity .72s cubic-bezier(.16, 1, .3, 1),
+        transform .88s cubic-bezier(.22, 1.32, .36, 1),
+        filter .6s ease-out,
+        border-color .2s ease,
+        box-shadow .25s ease;
+      will-change: transform, opacity, filter;
+    }
+    .kinetic-reveal.from-left {
+      transform: perspective(1000px) translateX(-48px) rotateY(8deg) scale(0.95);
+    }
+    .kinetic-reveal.from-right {
+      transform: perspective(1000px) translateX(48px) rotateY(-8deg) scale(0.95);
+    }
+    .kinetic-reveal.in-view {
+      opacity: 1;
+      transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+      filter: blur(0);
+    }
+    .exp-pillar, .card {
+      transform-style: preserve-3d;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .kinetic-reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      .timeline-item.in-view .timeline-dot { animation: none; }
+    }
+
     @media (max-width: 900px) {
       .expertise-grid, .grid, .ref-grid, .edu-grid, .contact-grid, .form-row { grid-template-columns: 1fr; }
     }
@@ -384,6 +438,7 @@
   </style>
 </head>
 <body data-theme="obsidian">
+  <div class="scroll-progress" id="scrollProgress"></div>
   <header class="nav">
     <a href="#" class="brand"><span class="brand-dot"></span><span id="navName">Joseph Kampenya</span></a>
     <nav class="nav-links">
@@ -490,7 +545,7 @@
 
     <section id="experience">
       <h2 class="sec-title">Career History</h2>
-      <div class="timeline-wrap" id="expList"></div>
+      <div class="timeline-wrap" id="expList"><div class="timeline-progress" id="timelineProgress"></div></div>
 
       <div class="edu-grid">
         <div class="edu-box">
@@ -818,7 +873,7 @@
     function renderRefEditor() {
       const list = document.getElementById('refEditorList');
       if (!list) return;
-      list.innerHTML = '';
+      list.innerHTML = '<div class="timeline-progress" id="timelineProgress"></div>';
       REFEREES.forEach((r, idx) => {
         const box = document.createElement('div');
         box.style.cssText = 'background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px';
@@ -913,11 +968,93 @@
       renderExpEditor();
     };
 
+    let kineticObserver = null;
+    function setupKineticScroll() {
+      const targets = document.querySelectorAll('.exp-pillar, .timeline-item, .edu-box, .card, .ref-card, .sec-title, .sec-head, .contact-intro, .contact-form');
+      targets.forEach((el, i) => {
+        if (!el.classList.contains('kinetic-reveal')) {
+          el.classList.add('kinetic-reveal');
+          if (el.classList.contains('timeline-item')) {
+            el.classList.add(i % 2 === 0 ? 'from-left' : 'from-right');
+          }
+        }
+      });
+
+      const unrevealed = document.querySelectorAll('.kinetic-reveal:not(.in-view)');
+      if (!('IntersectionObserver' in window)) {
+        unrevealed.forEach(el => el.classList.add('in-view'));
+        return;
+      }
+      if (!kineticObserver) {
+        kineticObserver = new IntersectionObserver(entries => {
+          let batchIdx = 0;
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.style.transitionDelay = Math.min(batchIdx * 85, 340) + 'ms';
+              entry.target.classList.add('in-view');
+              kineticObserver.unobserve(entry.target);
+              batchIdx++;
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+      }
+      unrevealed.forEach(el => kineticObserver.observe(el));
+
+      // Interactive 3D tilt on hover for Expertise & Project cards
+      document.querySelectorAll('.exp-pillar, .card').forEach(card => {
+        if (card.dataset.tiltBound) return;
+        card.dataset.tiltBound = '1';
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transitionDelay = '0ms';
+          card.style.transform = `perspective(900px) rotateX(${(-y * 8).toFixed(2)}deg) rotateY(${(x * 8).toFixed(2)}deg) translateY(-6px) scale(1.015)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
+    }
+
+    function onKineticScroll() {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      const bar = document.getElementById('scrollProgress');
+      if (bar) bar.style.width = max > 0 ? ((window.scrollY / max) * 100).toFixed(2) + '%' : '0%';
+
+      const avatar = document.querySelector('.avatar-ring');
+      if (avatar && window.scrollY < 560) {
+        const y = window.scrollY;
+        avatar.style.transform = `translateY(${(y * 0.14).toFixed(1)}px) rotate(${(y * 0.045).toFixed(1)}deg)`;
+      }
+
+      const tlWrap = document.getElementById('expList');
+      const tlBar = document.getElementById('timelineProgress');
+      if (tlWrap && tlBar) {
+        const rect = tlWrap.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const pct = Math.max(0, Math.min(1, (vh * 0.65 - rect.top) / Math.max(rect.height, 1)));
+        tlBar.style.height = (pct * 100).toFixed(1) + '%';
+      }
+    }
+
+    window.addEventListener('scroll', onKineticScroll, { passive: true });
+
+    const _origRenderGrid = renderGrid;
+    renderGrid = function() { _origRenderGrid(); setupKineticScroll(); };
+    const _origRenderExp = renderExperience;
+    renderExperience = function() { _origRenderExp(); setupKineticScroll(); };
+    const _origRenderRef = renderReferees;
+    renderReferees = function() { _origRenderRef(); setupKineticScroll(); };
+
     renderGrid();
     renderExperience();
     renderExpEditor();
     renderReferees();
     renderRefEditor();
+    setupKineticScroll();
+    onKineticScroll();
       };
     });
 
@@ -1209,59 +1346,101 @@
     function buildDocxBlob(sel) {
       const p = getProfileData();
       const xEsc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const rFont = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>';
+
       const para = (text, opts = {}) => {
-        const sz = (opts.size || 21);
+        const sz = opts.size || 20;
         const bold = opts.bold ? '<w:b/>' : '';
-        const color = opts.color ? `<w:color w:val="${opts.color}"/>` : '';
-        const sp = `<w:spacing w:before="${opts.before || 40}" w:after="${opts.after || 80}"/>`;
-        const bdr = opts.rule ? '<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="3" w:color="1E4B85"/></w:pBdr>' : '';
-        return `<w:p><w:pPr>${sp}${bdr}</w:pPr><w:r><w:rPr>${bold}${color}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${xEsc(text)}</w:t></w:r></w:p>`;
+        const ital = opts.italic ? '<w:i/>' : '';
+        const color = opts.color ? `<w:color w:val="${opts.color}"/>` : '<w:color w:val="1F2937"/>';
+        const align = opts.align ? `<w:jc w:val="${opts.align}"/>` : '';
+        const sp = `<w:spacing w:before="${opts.before ?? 30}" w:after="${opts.after ?? 70}" w:line="${opts.line ?? 260}" w:lineRule="auto"/>`;
+        const ind = opts.hanging ? '<w:ind w:left="340" w:hanging="180"/>' : '';
+        const bdr = opts.rule ? '<w:pBdr><w:bottom w:val="single" w:sz="10" w:space="4" w:color="102542"/></w:pBdr>' : '';
+        const tabs = opts.rightTab ? '<w:tabs><w:tab w:val="right" w:pos="9746"/></w:tabs>' : '';
+        return `<w:p><w:pPr>${sp}${ind}${align}${bdr}${tabs}</w:pPr><w:r><w:rPr>${rFont}${bold}${ital}${color}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/></w:rPr><w:t xml:space="preserve">${xEsc(text)}</w:t></w:r></w:p>`;
       };
+
+      const secHeader = title => para(title, { size: 22, bold: true, color: '102542', before: 180, after: 90, rule: true });
+
+      const bulletPara = text => `<w:p><w:pPr><w:spacing w:before="20" w:after="55" w:line="255" w:lineRule="auto"/><w:ind w:left="340" w:hanging="180"/></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="1E4B85"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">•  </w:t></w:r><w:r><w:rPr>${rFont}<w:color w:val="1F2937"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${xEsc(text)}</w:t></w:r></w:p>`;
 
       let body = '';
       if (sel.has('header')) {
-        body += para(p.name.toUpperCase(), { size: 34, bold: true, color: '1E4B85', after: 40 });
-        body += para(p.role, { size: 22, bold: true, after: 40 });
-        body += para(`${p.location}  |  ${p.phone1}${p.phone2 ? ' / ' + p.phone2 : ''}  |  ${p.email}`, { size: 19, color: '555555', after: 140 });
+        const phoneStr = `${p.phone1}${p.phone2 ? '  |  ' + p.phone2 : ''}`;
+        body += `<w:tbl>
+          <w:tblPr>
+            <w:tblW w:w="9746" w:type="dxa"/>
+            <w:tblBorders>
+              <w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="single" w:sz="18" w:space="0" w:color="38E2B8"/><w:right w:val="none"/>
+            </w:tblBorders>
+            <w:tblCellMar><w:top w:w="200" w:type="dxa"/><w:left w:w="240" w:type="dxa"/><w:bottom w:w="200" w:type="dxa"/><w:right w:w="240" w:type="dxa"/></w:tblCellMar>
+          </w:tblPr>
+          <w:tblGrid><w:gridCol w:w="5846"/><w:gridCol w:w="3900"/></w:tblGrid>
+          <w:tr>
+            <w:tc>
+              <w:tcPr><w:tcW w:w="5846" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="102542"/><w:vAlign w:val="center"/></w:tcPr>
+              <w:p><w:pPr><w:spacing w:before="0" w:after="40"/></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="FFFFFF"/><w:sz w:val="36"/><w:szCs w:val="36"/></w:rPr><w:t>${xEsc(p.name.toUpperCase())}</w:t></w:r></w:p>
+              <w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="7CEAD0"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr><w:t>${xEsc(p.role)}</w:t></w:r></w:p>
+            </w:tc>
+            <w:tc>
+              <w:tcPr><w:tcW w:w="3900" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="102542"/><w:vAlign w:val="center"/></w:tcPr>
+              <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="0" w:after="35"/></w:pPr><w:r><w:rPr>${rFont}<w:color w:val="E2E8F0"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>${xEsc(p.location)}</w:t></w:r></w:p>
+              <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="0" w:after="35"/></w:pPr><w:r><w:rPr>${rFont}<w:color w:val="E2E8F0"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>${xEsc(phoneStr)}</w:t></w:r></w:p>
+              <w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="7CEAD0"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>${xEsc(p.email)}</w:t></w:r></w:p>
+            </w:tc>
+          </w:tr>
+        </w:tbl>`;
       }
       if (sel.has('profile')) {
-        body += para('PROFESSIONAL PROFILE', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
-        body += para(p.bio, { size: 20 });
+        body += secHeader('PROFESSIONAL PROFILE');
+        body += para(p.bio, { size: 20, after: 80 });
+      }
+      if (sel.has('experience')) {
+        body += secHeader('PROFESSIONAL EXPERIENCE');
+        EXPERIENCE.forEach(e => {
+          body += `<w:p><w:pPr><w:spacing w:before="90" w:after="20"/><w:tabs><w:tab w:val="right" w:pos="9746"/></w:tabs></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="111827"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr><w:t>${xEsc(e.role)}</w:t></w:r><w:r><w:tab/></w:r><w:r><w:rPr>${rFont}<w:b/><w:color w:val="1E4B85"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t>${xEsc(e.period)}</w:t></w:r></w:p>`;
+          body += para(e.org, { size: 19, italic: true, color: '4B5563', before: 0, after: 45 });
+          e.bullets.forEach(b => { body += bulletPara(b); });
+        });
       }
       if (sel.has('kwacha')) {
         const kw = CAPABILITIES[0];
-        body += para('FEATURED WEB PROJECT: KWACHA CUBAN', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
-        body += para(`Live Site: ${kw.url}`, { size: 20, bold: true, after: 40 });
-        body += para(kw.detail, { size: 20 });
+        body += secHeader('FEATURED TECHNICAL PROJECT');
+        body += `<w:p><w:pPr><w:spacing w:before="60" w:after="30"/><w:tabs><w:tab w:val="right" w:pos="9746"/></w:tabs></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="111827"/><w:sz w:val="21"/><w:szCs w:val="21"/></w:rPr><w:t>${xEsc(kw.title)} — Offline-First Web Application</w:t></w:r><w:r><w:tab/></w:r><w:r><w:rPr>${rFont}<w:color w:val="1E4B85"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>${xEsc(kw.url)}</w:t></w:r></w:p>`;
+        body += para(kw.detail, { size: 20, after: 70 });
       }
       if (sel.has('capabilities')) {
-        body += para('ICT CAPABILITIES', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
-        CAPABILITIES.slice(1).forEach(c => { body += para(`• ${c.title} (${c.year}): ${c.summary}`, { size: 20, after: 50 }); });
-      }
-      if (sel.has('experience')) {
-        body += para('PROFESSIONAL EXPERIENCE', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
-        EXPERIENCE.forEach(e => {
-          body += para(`${e.role} — ${e.org} (${e.period})`, { size: 21, bold: true, before: 80, after: 40 });
-          e.bullets.forEach(b => { body += para(`• ${b}`, { size: 20, after: 40 }); });
+        body += secHeader('KEY ICT CAPABILITIES');
+        CAPABILITIES.slice(1).forEach(c => {
+          body += `<w:p><w:pPr><w:spacing w:before="20" w:after="55" w:line="255" w:lineRule="auto"/><w:ind w:left="340" w:hanging="180"/></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="1E4B85"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">•  </w:t></w:r><w:r><w:rPr>${rFont}<w:b/><w:color w:val="111827"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${xEsc(c.title)} (${xEsc(c.year)}): </w:t></w:r><w:r><w:rPr>${rFont}<w:color w:val="1F2937"/><w:sz w:val="20"/><w:szCs w:val="20"/></w:rPr><w:t xml:space="preserve">${xEsc(c.summary)}</w:t></w:r></w:p>`;
         });
       }
       if (sel.has('skills')) {
-        body += para('CORE SKILLS', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
-        SKILLS.forEach(s => { body += para(`• ${s}`, { size: 20, after: 40 }); });
+        body += secHeader('CORE SKILLS');
+        SKILLS.forEach(s => { body += bulletPara(s); });
       }
       if (sel.has('education')) {
-        body += para('EDUCATION', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
-        EDUCATION.forEach(ed => { body += para(`• ${ed}`, { size: 20, after: 40 }); });
+        body += secHeader('EDUCATION & QUALIFICATIONS');
+        EDUCATION.forEach(ed => { body += bulletPara(ed); });
       }
       if (sel.has('referees')) {
-        body += para('REFEREES', { size: 22, bold: true, color: '1E4B85', before: 120, rule: true });
-        REFEREES.forEach(r => { body += para(`${r.name} — ${r.title} (${r.contact})`, { size: 20, after: 50 }); });
+        body += secHeader('REFEREES');
+        const colW = Math.floor(9746 / Math.max(REFEREES.length, 1));
+        const cells = REFEREES.map(r => {
+          const contactLines = r.contact.split(/\s*\|\s*/).map(c => `<w:p><w:pPr><w:spacing w:before="0" w:after="20"/></w:pPr><w:r><w:rPr>${rFont}<w:color w:val="1E4B85"/><w:sz w:val="17"/><w:szCs w:val="17"/></w:rPr><w:t>${xEsc(c)}</w:t></w:r></w:p>`).join('');
+          return `<w:tc><w:tcPr><w:tcW w:w="${colW}" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F8FAFC"/></w:tcPr><w:p><w:pPr><w:spacing w:before="0" w:after="25"/></w:pPr><w:r><w:rPr>${rFont}<w:b/><w:color w:val="111827"/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr><w:t>${xEsc(r.name)}</w:t></w:r></w:p><w:p><w:pPr><w:spacing w:before="0" w:after="40"/></w:pPr><w:r><w:rPr>${rFont}<w:italic/><w:color w:val="4B5563"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t>${xEsc(r.title)}</w:t></w:r></w:p>${contactLines}</w:tc>`;
+        }).join('');
+        const gridCols = REFEREES.map(() => `<w:gridCol w:w="${colW}"/>`).join('');
+        if (REFEREES.length) {
+          body += `<w:tbl><w:tblPr><w:tblW w:w="9746" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/><w:left w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/><w:right w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="E2E8F0"/></w:tblBorders><w:tblCellMar><w:top w:w="110" w:type="dxa"/><w:left w:w="130" w:type="dxa"/><w:bottom w:w="110" w:type="dxa"/><w:right w:w="130" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid><w:tr>${cells}</w:tr></w:tbl>`;
+        }
       }
 
       const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
       const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
       const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"></Relationships>`;
-      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080"/></w:sectPr></w:body></w:document>`;
+      const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1080" w:bottom="900" w:left="1080"/></w:sectPr></w:body></w:document>`;
 
       return makeZip([
         { name: '[Content_Types].xml', content: contentTypes },
